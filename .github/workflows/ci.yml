@@ -157,9 +157,11 @@ jobs:
       - name: Build and sync Android
         env:
           TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+          TARGET_EVENT: ${{ github.event_name }}
           QA_INGRESS_URL: ${{ vars.QA_INGRESS_URL }}
           PROD_INGRESS_URL: ${{ vars.PROD_INGRESS_URL }}
         run: |
+          if [ "$TARGET_EVENT" = "pull_request" ]; then TARGET_BRANCH=develop; fi
           case "$TARGET_BRANCH" in
             qa) export VITE_API_BASE_URL="$QA_INGRESS_URL" ;;
             main) export VITE_API_BASE_URL="$PROD_INGRESS_URL" ;;
@@ -200,9 +202,11 @@ jobs:
         shell: pwsh
         env:
           TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+          TARGET_EVENT: ${{ github.event_name }}
           QA_INGRESS_URL: ${{ vars.QA_INGRESS_URL }}
           PROD_INGRESS_URL: ${{ vars.PROD_INGRESS_URL }}
         run: |
+          if ($env:TARGET_EVENT -eq 'pull_request') { $env:TARGET_BRANCH = 'develop' }
           if ($env:TARGET_BRANCH -eq 'qa') {
             $env:SKILLCHECK_ENV = 'QA'
             $env:VITE_API_BASE_URL = $env:QA_INGRESS_URL
