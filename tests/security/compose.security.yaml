@@ -1,0 +1,11 @@
+# WP-144 security suite overlay. DEV only, applied after compose.yaml and compose.identity.yaml.
+# The base stack leaves the billing webhook disabled (503). This enables it with the random
+# secret that stack.mjs creates for each run.
+
+services:
+  core-a:
+    environment: &billing-webhook
+      BILLING_WEBHOOK_SECRET: ${BILLING_WEBHOOK_SECRET:?Run node tests/security/stack.mjs up}
+
+  core-b:
+    environment: *billing-webhook

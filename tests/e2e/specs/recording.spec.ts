@@ -36,6 +36,8 @@ test('retries audio for the same attempt', async ({page}) => {
   await expect(page.getByRole('timer',{name:'Tiempo restante'})).not.toHaveText('01:15');
   await page.clock.fastForward(61000);
   await page.getByRole('button',{name:'Detener grabación'}).click();
+  await expect(page.getByText('Indicador de audio (sin puntuación)')).toBeVisible();
+  await expect(page.getByText(/Intensidad RMS .*Silencio estimado/)).toBeVisible();
   await page.getByRole('button',{name:'Enviar grabación'}).click();
   await expect.poll(() => uploads).toBe(2);
   expect(keys).toHaveLength(1);

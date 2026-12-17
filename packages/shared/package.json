@@ -14,10 +14,12 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.reporter=html --coverage.reporter=json-summary --coverage.reporter=text --coverage.include=src/**/*.{ts,tsx} --coverage.thresholds.lines=98 --reporter=default --reporter=junit --outputFile.junit=vitest-junit.xml",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test"
   },
   "devDependencies": {
     "@types/node": "26.6.5",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0",

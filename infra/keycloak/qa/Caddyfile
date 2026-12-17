@@ -1,0 +1,57 @@
+{
+	# Let's Encrypt only. Error logs carry request data, so they use the same filter as access logs.
+	cert_issuer acme
+	log default {
+		format filter {
+			wrap json
+			request>headers delete
+			request>uri regexp \?.* ""
+			request>remote_ip ip_mask 24 48
+			request>client_ip ip_mask 24 48
+			resp_headers delete
+		}
+	}
+}
+
+# Keeps cookies, tokens, callback parameters and full client addresses out of access logs.
+(access_log) {
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>headers delete
+			request>uri regexp \?.* ""
+			request>remote_ip ip_mask 24 48
+			request>client_ip ip_mask 24 48
+			resp_headers delete
+		}
+	}
+}
+
+{$QA_AUTH_HOST} {
+	import access_log
+
+	# The admin console, the master realm and dynamic client registration stay private.
+	@private path /realms/skillcheck/clients-registrations /realms/skillcheck/clients-registrations/*
+	handle @private {
+		respond 404
+	}
+	@public path /realms/skillcheck /realms/skillcheck/* /resources/*
+	handle @public {
+		reverse_proxy keycloak:8080 {
+			# Caddy overwrites X-Forwarded-For, -Host and -Proto. Drop or set the others.
+			header_up X-Forwarded-Port 443
+			header_up -X-Forwarded-Prefix
+			header_up -Forwarded
+		}
+	}
+	handle {
+		respond 404
+	}
+}
+
+{$QA_APP_HOST} {
+	import access_log
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:80
+}

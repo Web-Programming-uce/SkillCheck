@@ -127,3 +127,17 @@ Only executed runs are listed. Screenshot names refer to PR attachments.
 - **Windows WebView2:** shows its own prompt for `http://tauri.localhost` and remembers the decision across restarts (profile in `%LOCALAPPDATA%\edu.uce.skillcheck\EBWebView`; deleting that folder with the app closed resets it). When Windows privacy blocks the microphone, WebView2 can still report `granted` while `getUserMedia` fails with `NotAllowedError`.
 - To reset the Windows prompt for W2, close the EXE and delete the `EBWebView` folder above.
 
+## Sprint 4 product acceptance (WP-156 / SK-408)
+
+Use the packaged SkillCheck application for the full acceptance run. The three-second probe above verifies microphone permission and playback in isolation. For the product run, start a disposable identity realm and backend with synthetic accounts, select a Spanish challenge, confirm that the microphone action is disabled before consent, and record 60 seconds from a synthetic input. Confirm that the recording can be reviewed, then submit it. Record the upload status, the attempt's WebSocket and REST states, its presence in the learner's history, and behavior after logout or a network interruption.
+
+For Android, record the actual USB device or native emulator, the Android and WebView versions, and the effective viewport width. Use the device's **Smallest width** developer setting to exercise 360 dp if available, then restore the prior value. Confirm that the expected package is in the foreground before capturing it. For Windows, use WebView2 in the packaged Tauri application and measure an 800 px logical client area. Exercise both app themes and navigation. Store any captures and logs outside the versioned files.
+
+Run DEV and QA separately. A DEV browser test with synthetic audio can verify backend upload and scoring while leaving native microphone permission and recording pending. Use only the approved HTTPS identity configuration with a QA artifact. [Sprint 4 acceptance matrix](../sprint-4/evidence/SK-408.md) · [QA identity setup](../../infra/keycloak/QA_RUNBOOK.md)
+
+### 15 December follow-up
+
+On a temporary Windows DEV test build, WebView2 used Chromium's verified synthetic microphone. The product required explicit consent, recorded for 60.125 seconds, uploaded to the real DEV backend and displayed the score. The physical Windows microphone and OS prompt were outside this run. Windows recording evidence: `../sprint-4/evidence/SK-408-artifacts.tmp/windows/followup/instrumented-native.json`
+
+On physical Android USB (`24090RA29G`, Android 16, WebView 158.0.8127.92), the existing probe ran in the temporary CI APK's debug WebView via official ADB 37.0.3. With explicit user authorization, denying the first request produced the expected permission error. Granting the second request allowed a three-second Opus recording to play back. The clip remained in memory and the temporary APK and debug forward were removed. This probe did not require an authenticated Android session. Physical Android probe evidence: `../sprint-4/evidence/SK-408-artifacts.tmp/android-usb/followup/probe-retry/physical-followup.json`
+

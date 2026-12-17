@@ -7,6 +7,7 @@ import { useAudioPreview } from "../hooks/useAudioPreview";
 import type { AudioRecording } from "../media/audioRecorder";
 import { validateRecording, type RecordingValidationError } from "../validation/recordingValidation";
 import { ConsentForm } from "./ConsentForm";
+import { RecordingSignalIndicator } from "./RecordingSignalIndicator";
 
 const stateLabels: Record<AudioRecorderState, string> = {
   idle: "Micrófono no habilitado",
@@ -155,6 +156,7 @@ export function RecordingPanel({ challenge, onSubmit, onSubmitted, progress, onC
           <h3>Escucha tu grabación</h3>
           {previewUrl && <audio controls preload="metadata" src={previewUrl} aria-label="Reproducir grabación" />}
           <p>Duración: {(capture.recording.durationMs / 1000).toFixed(1)} s · Tamaño: {capture.recording.blob.size < 1024 ? `${capture.recording.blob.size} B` : capture.recording.blob.size < 1024 * 1024 ? `${(capture.recording.blob.size / 1024).toFixed(1)} KB` : `${(capture.recording.blob.size / 1024 / 1024).toFixed(2)} MB`}</p>
+          <RecordingSignalIndicator blob={capture.recording.blob} />
           {validation && !validation.valid && <div role="alert">{validation.errors.map((error) => <p key={error}>{validationMessages[error]}</p>)}</div>}
           {validation?.requiresConfirmation && <p className="recording-warning"><span aria-hidden="true">⚠ </span>{SHORT_RECORDING_WARNING}</p>}
           <div className="recording-actions">

@@ -1,0 +1,18 @@
+{
+  "name": "@skillcheck/audio-wasm",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./src/index.d.mts",
+      "default": "./src/index.mjs"
+    }
+  },
+  "scripts": {
+    "build:wasm": "wasm-pack build --target web --release --out-dir generated --out-name audio_wasm -- --locked",
+    "test": "node --test test/reference.test.mjs",
+    "test:parity": "node --test test/parity.test.mjs",
+    "check": "pnpm run test"
+  }
+}

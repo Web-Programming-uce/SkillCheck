@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Checkbox, Select, TextField } from "@skillcheck/ui";
 import { useForm } from "react-hook-form";
+import { Link } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { ApiClientError, apiFetch } from "../../shared/api/http";
@@ -25,6 +26,8 @@ export function ProfilePage() {
 
   return <section className="grid max-w-lg gap-ui-md py-8">
     <h1>Perfil</h1>
+    <Link className="inline-flex min-h-ui-target items-center justify-self-start font-ui-semibold text-ui-link underline underline-offset-4"
+      to="/premium">Ver Premium de prueba</Link>
     {profile.isPending ? <p role="status">Cargando perfil…</p> : profile.data ?
       <PreferencesForm profile={profile.data} /> :
       <div>

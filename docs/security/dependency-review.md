@@ -8,6 +8,7 @@ Attach the OSV and pnpm JSON reports, Trivy job and CycloneDX artifact to the is
 | 2026-12-10 | spring-webmvc 6.2.19 | CVE-2026-47884 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the application defines no `XsltView` resolvers. | Jose Cuadro | Found in run 48531884739; gate green in 48602840505; expires 2027-03-31 |
 | 2026-12-10 | spring-webflux 6.2.19 | CVE-2026-47890 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the gateway proxies REST routes and does not render SSE fragments. | Jose Cuadro | Found in run 48531884739; gate green in 48602840505; expires 2027-03-31 |
 | 2026-12-10 | spring-webflux 6.2.19 | CVE-2026-47892 | Accepted until the Spring Boot 4 migration. No fix on the 6.2 line; the gateway does not expose the affected header handling path. | Jose Cuadro | Found in run 48531884739; gate green in 48602840505; expires 2027-03-31 |
+| 2026-12-17 | spring-webmvc and spring-webflux 6.2.19 | CVE-2026-47890, CVE-2026-47884, CVE-2026-47892 | Reconfirmed on 2026-12-17 (WP-204): the four exceptions above stay accepted. No public fix on the 6.2 line: 6.2.19 is the latest 6.2.x and 3.5.16 the latest Spring Boot 3.5.x on Maven Central. The Spring advisories ([47890](https://spring.io/security/cve-2026-47890), [47884](https://spring.io/security/cve-2026-47884), [47892](https://spring.io/security/cve-2026-47892)) list 6.2.20 as Enterprise Support Only; the open source fix is 7.0.9. A search of `apps/api` found no SSE fragments, `XsltView` or functional endpoints. | Jose Cuadro; reviewed by Jostin Lemache | Maven Central metadata, OSV and Spring advisories; expiry unchanged, 2027-03-31 |
 
 ## Local review on 8 December 2026
 
@@ -15,7 +16,8 @@ Application baseline b9e4fd0. pnpm audit reported one critical, 23 high and one 
 
 | Date | Package and version | Advisory | Decision | Triage owner |
 | --- | --- | --- | --- | --- |
-| 2026-12-08 | cross-spawn 7.0.6 (development dependency) | GHSA-ghv9-86vm-4v8m, reported CVSS 9.2 | Open. Review dependency paths and remediation with the module owner. | Scrum Master coordinates triage |
+| 2026-12-08 | cross-spawn 7.0.6 (development dependency) | GHSA-ghv9-86vm-4v8m, reported CVSS 9.2 | Resolved 2026-12-10 by the `cross-spawn: ^7.1.2` override in `pnpm-workspace.yaml`, commit [`2d4a95c`](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/commit/2d4a95c3e0f623b2bb060d6040c588a74e058cee); the lockfile resolves 7.1.2. Originally recorded as open. | Scrum Master coordinates triage |
+| 2026-12-08 | tar 7.5.24 (development dependency, `@capacitor/cli`) | 21 HIGH scanner records, listed under Module handoff | Resolved 2026-12-10 by the `tar: ^8.1.7` override in `pnpm-workspace.yaml`, commit [`2d4a95c`](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/commit/2d4a95c3e0f623b2bb060d6040c588a74e058cee); the lockfile resolves 8.1.7. Row added 2026-12-16 (WP-201). | Jostin Lemache |
 
 No risk acceptance recorded.
 

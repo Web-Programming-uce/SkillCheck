@@ -3,5 +3,15 @@
   "identifier": "default",
   "description": "Minimal capability set for the local main SkillCheck desktop window.",
   "windows": ["main"],
-  "permissions": ["core:default", "allow-native-oauth"]
+  "permissions": [
+    "core:default",
+    "allow-native-oauth",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://checkout.stripe.com/c/pay/cs_test_*" },
+        { "url": "https://checkout.stripe.com/pay/cs_test_*" }
+      ]
+    }
+  ]
 }

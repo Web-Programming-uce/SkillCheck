@@ -13,6 +13,8 @@ Decision identifiers use four digits everywhere: `ADR-0001`, `ADR-0002`, and so 
 | ADR-0007 | Networking | PROPOSED (09 Dec 2026) | [ADR-0007](ADR-0007-networking.md) |
 | ADR-0008 – ADR-0011 | Reserved identifiers listed in the Master approval register | PENDING | No file yet |
 
+**Status on 15 December 2026:** ADR-0003 to ADR-0007 stay `PROPOSED`. Their code is implemented and evidenced on `develop`, but the ratification meeting has not taken place and no approver has signed, so the author does not change the status. Each record states that reason and links the [ratification package](ratification-package.md), which holds the agenda, the signature sheet and the exact edits to apply once the verdicts are signed.
+
 ## Rules
 
 - A record is approved only when its own status says so and the required owners have signed off. `PROPOSED` is not approval, and a row in the register is not evidence of a decision.

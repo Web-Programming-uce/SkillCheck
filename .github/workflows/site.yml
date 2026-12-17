@@ -1,0 +1,59 @@
+name: Public Astro site
+on:
+  pull_request:
+    paths:
+      - "apps/site/**"
+      - "packages/ui/**"
+      - "tests/site/**"
+      - "scripts/check-contrast.mjs"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/site.yml"
+  push:
+    branches: [develop, qa, main]
+    paths:
+      - "apps/site/**"
+      - "packages/ui/**"
+      - "tests/site/**"
+      - "scripts/check-contrast.mjs"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-site:
+    # Playwright 1.58 does not support chromium on ubuntu26.04, which
+    # `ubuntu-latest` now resolves to; the browser install fails before any test.
+    runs-on: ubuntu-24.04
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @skillcheck/site check
+      - run: pnpm --filter @skillcheck/tests exec playwright install --with-deps chromium
+      - run: pnpm --filter @skillcheck/tests exec playwright test -c site/playwright.config.ts
+      - run: docker build -f apps/site/Dockerfile -t skillcheck-site:ci .
+      - name: Smoke test the static Nginx image
+        shell: bash
+        run: |
+          container=$(docker run --detach --rm -p 127.0.0.1::80 skillcheck-site:ci)
+          trap 'docker stop "$container"' EXIT
+          address=$(docker port "$container" 80/tcp)
+          curl --retry 5 --retry-connrefused --fail --silent --show-error \
+            --dump-header "$RUNNER_TEMP/site-headers" "http://$address/planes/" | grep -F "Premium demo"
+          grep -qi '^content-security-policy:' "$RUNNER_TEMP/site-headers"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skillcheck-public-site
+          path: apps/site/dist/
+          if-no-files-found: error

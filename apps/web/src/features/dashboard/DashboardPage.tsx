@@ -32,7 +32,7 @@ function PersonalSummary() {
   if (query.isError) return <p role="alert">No pudimos cargar el panel. <Button onClick={() => void query.refetch()}>Reintentar</Button></p>;
   const data = query.data;
   return <>
-    <dl className="dashboard-metrics">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 [&_dd]:text-[1.5rem] [&_dd]:font-bold">
       <Card><dt>Intentos</dt><dd>{data.attemptsTotal}</dd></Card>
       <Card><dt>Intentos en los últimos 7 días</dt><dd>{data.attemptsLast7Days}</dd></Card>
       <Card><dt>Puntaje promedio</dt><dd>{data.averageScore ?? "No disponible"}</dd></Card>

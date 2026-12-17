@@ -29,6 +29,7 @@ node_modules/
 **/.next/
 **/.astro/
 **/coverage/
+**/vitest-junit.xml
 **/.vite/
 *.tsbuildinfo
 .turbo/

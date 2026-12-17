@@ -322,7 +322,7 @@ The following selections define the **recommended working architecture**. They f
 
 ## 5.2 University rendering strategy (OPT-01)
 
-Demonstrate **SSR, SSG, ISR, CSR and Jamstack with Next.js** for the university delivery. The proposed path is a separate Next.js lab, subject to architecture-owner acceptance. Retain Vite for the React product, Capacitor for mobile, Tauri for desktop and the existing Astro working plan for public content. Product-side Vite CSR does not satisfy the Next.js demonstration by itself. WP-108 is the architecture follow-up. The assigned branch exists, but `docs/architecture/rendering-strategy.md` is absent from the audited baseline. Publish the proposal and obtain a recorded decision before adopting it.
+Demonstrate **SSR, SSG, ISR, CSR and Jamstack with Next.js** for the university delivery. The proposed path is a separate Next.js lab, subject to architecture-owner acceptance. Retain Vite for the React product, Capacitor for mobile, Tauri for desktop and the existing Astro working plan for public content. Product-side Vite CSR does not satisfy the Next.js demonstration by itself. The [WP-108 proposal](../architecture/rendering-strategy.md) is available. Record the architecture decision and instructor response before claiming acceptance.
 
 | Mode | What to demonstrate | Verification |
 |---|---|---|
@@ -442,7 +442,7 @@ Alerts cover failed analysis jobs, elevated error rates, gateway 5xx, failed web
 | ADR-0010 Evaluation rubric | Weights fixed 30/40/30; scoring subscale formula piloted and calibrated | Product Owner / AI reviewer |
 | ADR-0011 Payment demonstration | Stripe test-mode only, simulated entitlement, no real revenue | Product Owner / legal reviewer |
 
-**ADR availability.** Use four digits for decision identifiers. [ADR-0001](../decisions/ADR-0001-proposed-architecture-and-workflow.md) records the accepted collaboration agreement. ADR-0003 through ADR-0007 were checked and have no versioned files at the baseline. They remain pending architecture deliverables. The other reserved entries also await a versioned decision. Proposed selections, published source and ratified decisions must each be recorded with their own evidence.
+**ADR availability.** Use four digits for decision identifiers. [ADR-0001](../decisions/ADR-0001-proposed-architecture-and-workflow.md) records the accepted collaboration agreement. ADR-0003 to ADR-0007 now have versioned files in [`docs/decisions/`](../decisions/README.md), but all five remain `PROPOSED` on 15 December 2026: their review has not taken place and no approver from this register has signed. The written reason, the agenda and the signature sheet are in the [ratification package](../decisions/ratification-package.md); the statuses and this paragraph change in the same pull request once each verdict is signed. ADR-0002 and ADR-0008 to ADR-0011 remain reserved and await a versioned decision. Proposed selections, published source and ratified decisions must each be recorded with their own evidence.
 
 ## 10.2 Clarifications, assumptions and delivery risks
 
@@ -450,8 +450,8 @@ Alerts cover failed analysis jobs, elevated error rates, gateway 5xx, failed web
 |---|---|---|
 | EXT-01 | R23 SDD / ODD expansions supplied; acceptance evidence pending | Confirm instructor acceptance of practical evidence; do not mark coverage complete without verification |
 | EXT-02 | Academic communication scope clarified from the reference copy. Instructor-specific evidence and named security-product acceptance remain open. | Cover all six mechanisms listed in Section 4.3. Product Owner / instructor confirm the reference and submission expectations, including named products under R05. |
-| EXT-03 | Reference assignment limits groups to four students. The supplied WP-118 Jira context reports five. | The repository records five Sprint 2 owners in the [root README](../../README.md) and [ADR-0001](../decisions/ADR-0001-proposed-architecture-and-workflow.md) refers to five contributors. The Product Owner / Scrum Master must confirm the current enrolled roster and obtain written instructor confirmation or an exception. No such approval was found. |
-| EXT-04 | Academic Next.js lab and Week 4 module ownership | Architecture owner / Product Owner confirm the proposed rendering path, publish the WP-108 decision artifact and assign module owners. |
+| EXT-03 | Reference assignment limits groups to four students. The supplied WP-118 Jira context reports five. | The repository records five Sprint 2 owners in the [root README](../../README.md) and [ADR-0001](../decisions/ADR-0001-proposed-architecture-and-workflow.md) refers to five contributors. Dennis Bermeo reported on 15 December 2026 that the instructor authorized five members. Archive written confirmation under WP-153. |
+| EXT-04 | Academic Next.js lab and Week 4 module ownership | Architecture owner / Product Owner confirm the proposed rendering path, review the [published rendering table](../architecture/rendering-strategy.md) and record ownership and instructor acceptance. |
 | EXT-05 | Product and accessibility evidence on target platforms | Frontend and QA leads coordinate product integration and manual assistive-technology and Android/Windows WebView checks. See Sections 3.4 and 13. |
 | RISK-01 | Zero-dollar budget versus real multi-AZ HA and paid inference | Never claim full PROD HA at zero cost; get credits/funding and verify pricing before deploy |
 | RISK-02 | Four data stores increase operational complexity | Purposeful ownership, minimal instances in local/QA, managed options only when funded |
@@ -574,6 +574,8 @@ Business API paths use the `/api/v1` prefix. The WebSocket contract uses `/ws/at
 
 ## 13.2 Contract discrepancy register
 
+**Historical WP-118 findings.** At `2361aba`, the integrated changes from `e2e7776` in §13.4 supersede the implementation descriptions below for S3-03–06, S3-08–09 and S3-12–17. Use §13.4 for current behavior. In particular, owned results and WebSocket forwarding are present. Data upgrades, cross-replica delivery and native acceptance still need environment evidence. S3-07, S3-10 and S3-11 remain open for Checkout, rounding and provider processing.
+
 “Resolved” means the historical ambiguity is reconciled to an observable contract. “Pending” means implementation or verification remains. “Requires ratification” identifies a decision needed before adopting a contract or trade-off.
 
 | ID | Historical requirement or expectation | Current implementation | Evidence | Remaining risk | Proposed resolution | Related issue | Status |
@@ -610,6 +612,59 @@ The contract register above records the earlier WP-118 audit. The local stabiliz
 - **S3-12 to S3-15:** The product adopts the shared UI and persistent theme. The edge routes WebSocket updates. Authenticated sessions expire with their JWT. PostgreSQL-backed REST polling converges when an update is processed on another replica. Product browser verification and native/assistive-technology acceptance are recorded separately.
 
 The protected web build and runtime require a consistent OIDC issuer and public client. Android and Windows open the system browser for Authorization Code with PKCE using separate public clients. Android receives an exact private-scheme callback and Windows binds an IPv4 loopback listener before launch. The adapters validate the callback state and issuer and verify signed ID tokens before starting a session. QA and production require authorized TLS identity endpoints, exact redirects and WebView origins, and authenticated platform acceptance on the candidate builds. [QA integration runbook](../workflow/SPRINT3_QA_INTEGRATION.md)
+
+## 13.5 Week 4 requirement ledger
+
+17 December 2026 · WP-154 / WP-218 · `886c181`. Sections 13.1–13.4 retain the Sprint 3 chronology. These rows distinguish implemented scope, partial evidence, plans and deviations. A design link on a planned row identifies intent only. No row grants instructor or QA acceptance.
+
+| ID | Requirement | Status | Evidence or plan | Scope and missing evidence |
+| --- | --- | --- | --- | --- |
+| R01 | Monorepo | Implementado | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | Workspace packages and Maven modules share this repository. |
+| R02 | Spring and React | Implementado | [app](../../apps/web/src/app) | React routes consume the Spring API under apps/api. |
+| R03 | Three clients and roles | Parcial | [SPRINT3_QA_INTEGRATION.md](../../docs/workflow/SPRINT3_QA_INTEGRATION.md) | [Windows DEV passed](../sprint-4/evidence/SK-408.md) with synthetic input. Authenticated Android and QA remain blocked. |
+| R04 | Microfrontends | Desviación | [WP-137](../architecture/week4-decisions.md) | Module Federation remains absent. The proposed exception awaits review. |
+| R05 | Identity and edge | Parcial | [WP-137](../architecture/week4-decisions.md) | Keycloak and CORS are present. Cloudflare is missing. |
+| R06 | AWS and PaaS | Planificado | [README.md](../../infra/README.md) | Require deployment records for both environments. |
+| R07 | Payment | Parcial | [SK-302](../sprint-4/evidence/SK-302.md) | Premium UI is implemented. Stripe test delivery and Android acceptance are pending. |
+| R08 | Tests and Actions | Implementado | [SK-402](../sprint-4/evidence/SK-402.md) | The test report links downloaded coverage, browser, Android and Rust evidence. |
+| R09 | Containers and registry | Parcial | [publish-images.yml](../../.github/workflows/publish-images.yml) | Supply published digests and pull evidence. |
+| R10 | Design principles | Implementado | [WP-137](../architecture/week4-decisions.md) | Four design principles are mapped to code in Decision 4. |
+| R11 | Four stores | Parcial | [compose.datastores.yaml](../../infra/compose.datastores.yaml) | MongoDB and Qdrant initialization lacks application usage evidence. Require reads and writes. |
+| R12 | API gateway | Implementado | [application.yml](../../apps/api/gateway/src/main/resources/application.yml) | Spring Gateway defines application routes. |
+| R13 | Balancing | Parcial | [LOAD_TEST_REPORT.md](../../docs/workflow/LOAD_TEST_REPORT.md) | Local distribution measured. Cloud routing pending. |
+| R14 | Communications | Parcial | [university-compliance-matrix.md](../../docs/requirements/university-compliance-matrix.md) | GraphQL, gRPC and SOAP passed isolated checks. Verify integrated REST, WebSocket and billing delivery. |
+| R15 | Architecture styles | Implementado | [WP-137](../architecture/week4-decisions.md) | Decision 4 maps the hexagonal backend and MVVM client. |
+| R16 | Monitoring | Parcial | [SK-503](../sprint-4/evidence/SK-503.md) | Synthetic Sentry checks passed. Provider delivery and alerts remain open. |
+| R17 | Availability | Planificado | [ADR-0007-networking.md](../../docs/decisions/ADR-0007-networking.md) | Production multi-AZ failover exercise pending. |
+| R18 | Documentation | Implementado | [GIT_WORKFLOW.md](../../docs/workflow/GIT_WORKFLOW.md) | Workflow, ADRs and OpenAPI committed. |
+| R19 | Model evaluation | Desviación | [FakeSpeechToTextAdapter.java](../../apps/api/core/src/main/java/ec/edu/uce/skillcheck/core/evaluation/adapter/out/stt/FakeSpeechToTextAdapter.java) | Synthetic demo only. Live inference pending. |
+| R20 | n8n | Planificado | [ADR-0006-data-and-ai.md](../../docs/decisions/ADR-0006-data-and-ai.md) | Supply workflow and consent-filtered run. |
+| R21 | Private retrieval | Desviación | [WP-137](../architecture/week4-decisions.md) | Private retrieval is absent. The proposed exception is unapproved. |
+| R22 | Astro | Implementado | [SK-303](../sprint-4/evidence/SK-303.md) | Four static pages build and the site suite passed in CI. |
+| R23 | SDD and ODD | Parcial | [acceptance-criteria-sprint-3.md](../../docs/product/acceptance-criteria-sprint-3.md) | Attach feedback, iteration and instructor acceptance. |
+| R24 | WebAssembly | Implementado | [SK-304](../sprint-4/evidence/SK-304.md) | The Rust audio indicator was benchmarked in Chromium and Windows WebView2. Android remains pending. |
+| R25 | Embeddings | Desviación | [WP-137](../architecture/week4-decisions.md) | No embedding lifecycle is demonstrated. The proposed exception is unapproved. |
+| R26 | OWASP | Parcial | [owasp-top10-matrix.md](../../docs/security/owasp-top10-matrix.md) | Collect the current authorized suite and review residual findings. |
+
+### Evidence integrated through 17 December
+
+| Evidence | Observed result | Remaining decision |
+| --- | --- | --- |
+| [SK-101](../sprint-4/evidence/SK-101.md) | The separate Next.js workspace builds in server and export modes. | Docker validation remains open in the initial report. |
+| [SK-102](../sprint-4/evidence/SK-102.md), [SK-103](../sprint-4/evidence/SK-103.md), [SK-104](../sprint-4/evidence/SK-104.md) | Request HTML, static pages, revalidation, client fetch and Jamstack fallback were demonstrated. | EXT-04 concerns instructor acceptance. These demos do not satisfy R22 Astro. |
+| [SK-105](../sprint-4/evidence/SK-105.md) | The route table and ratification package are present. | ADR-0003 through ADR-0007 are proposed until signed. |
+| [SK-201](../sprint-4/evidence/SK-201.md), [SK-202](../sprint-4/evidence/SK-202.md), [SK-203](../sprint-4/evidence/SK-203.md), [SK-204](../sprint-4/evidence/SK-204.md) | [Lab CI](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/actions/runs/49955275758) passed at `73915e8`. Local Maven verification passed all 16 cases at `886c181`. | Verify SBOM inclusion separately. |
+| [SK-301](../sprint-4/evidence/SK-301.md), [SK-408](../sprint-4/evidence/SK-408.md) | Windows DEV completed the journey with synthetic audio. Android tested a public shell and an isolated physical mic probe. | R03 remains partial. Authenticated Android, screen reader sessions and live QA remain open. |
+| [SK-107](../sprint-4/evidence/SK-107.md) | Decisions map gaps and code examples. | Owner approval is required before changing the specification. |
+| [SK-302](../sprint-4/evidence/SK-302.md), [SK-303](../sprint-4/evidence/SK-303.md), [SK-304](../sprint-4/evidence/SK-304.md) | Premium frontend, Astro and local audio analysis landed. | Stripe and device evidence remain separate. |
+| [SK-401](../sprint-4/evidence/SK-401.md), [SK-402](../sprint-4/evidence/SK-402.md), [SK-403](../sprint-4/evidence/SK-403.md) | The test report confirms the CI downloads. The matrix has 44 rows. | Obtain SK-501 and instructor decisions. |
+| [SK-503](../sprint-4/evidence/SK-503.md), [SK-506](../sprint-4/evidence/SK-506.md) | Synthetic monitoring and lab checks are documented. | Verify alert delivery and EXT-04. |
+
+### Week 4 review
+
+Use the [evidence convention](../sprint-4/evidence/README.md) and [academic matrix](university-compliance-matrix.md). At the Friday review, read the first Status line of each merged story, verify the referenced artifacts, and replace baseline links with the tested revision where supported. Keep R11 partial until both MongoDB and Qdrant are used by application code.
+
+For team review under WP-153, candidate deferrals for this week's demonstration are production failover (R17), live inference (R19), private retrieval (R21) and the embedding lifecycle (R25). All remain mandatory pending written decisions. The team reports instructor approval for five members (EXT-03). Written evidence, EXT-04 and equivalence of the assignment copy remain pending.
 
 [s3-ac]: ../product/acceptance-criteria-sprint-3.md
 [s3-api]: ../api/openapi.json

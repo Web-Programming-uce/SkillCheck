@@ -83,7 +83,7 @@ export function Catalog() {
               No pudimos cargar los retos
             </h3>
 
-            <p className="mt-2 text-sm text-ui-text-muted">
+            <p className="text-sm text-ui-text-muted">
               Verifica tu conexión e inténtalo de nuevo.
             </p>
           </div>

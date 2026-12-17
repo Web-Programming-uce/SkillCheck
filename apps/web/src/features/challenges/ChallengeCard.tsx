@@ -28,17 +28,17 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
         {challenge.title}
       </h3>
 
-      <p className="mt-[0.42rem] text-[0.95rem] leading-[1.55] text-ui-text-muted">
+      <p className="text-[0.95rem] leading-[1.55] text-ui-text-muted">
         {challenge.description}
       </p>
 
-      <dl className="mt-auto flex flex-wrap gap-x-6 gap-y-3 pt-[1.1rem]">
+      <dl className="flex flex-wrap gap-x-6 gap-y-3 pt-[1.1rem]">
         <div className="border-t border-ui-divider pt-3">
           <dt className="text-[0.79rem] text-ui-text-muted">
             Idioma
           </dt>
 
-          <dd className="mt-1 text-sm font-semibold text-ui-text">
+          <dd className="text-sm font-semibold text-ui-text">
             {challenge.language === "ES" ? "Español" : "Inglés"}
           </dd>
         </div>
@@ -48,7 +48,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
             Duración
           </dt>
 
-          <dd className="mt-1 text-sm font-semibold text-ui-text">
+          <dd className="text-sm font-semibold text-ui-text">
             <time dateTime={`PT${challenge.durationSeconds}S`}>
               {challenge.durationSeconds} segundos
             </time>

@@ -45,7 +45,7 @@ public class OpenApiConfig {
                         new Tag().name("Evaluation").description("30/40/30 scoring and ranks."),
                         new Tag().name("Current user").description("Profile and preferences."),
                         new Tag().name("Dashboard").description("Personal and administrative aggregates."),
-                        new Tag().name("Billing").description("Signed test-mode billing webhook."),
+                        new Tag().name("Billing").description("Stripe test-mode Checkout session and signed billing webhooks."),
                         new Tag().name("Realtime").description("Attempt status WebSocket channel."),
                         new Tag().name("Operations").description("Replica identity and health.")));
     }

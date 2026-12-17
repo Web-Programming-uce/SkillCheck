@@ -8,6 +8,8 @@ import { useAttemptStatus } from "./useAttemptStatus";
 
 const labels = messages.results;
 const format = new Intl.NumberFormat("es");
+const detailsClass = "rounded-ui-md border-[length:var(--sc-border-width)] border-ui-divider bg-ui-surface p-ui-md";
+const summaryClass = "[min-block-size:var(--sc-min-target-size)] cursor-pointer font-ui-semibold";
 const clarityLabels = {
   mainIdea: labels.mainIdea,
   example: labels.example,
@@ -20,7 +22,7 @@ function ScoreDetails({ score, language }: { score: AttemptScore; language: "ES"
 
   return <>
     <p>Evaluación de demostración. Usa una transcripción sintética y reglas de claridad.</p>
-    <div className="results-grid">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-ui-md">
       <Card>
         <h2>{labels.total}</h2>
         <ScoreRing score={total} label={labels.total} />
@@ -36,7 +38,7 @@ function ScoreDetails({ score, language }: { score: AttemptScore; language: "ES"
         <p>{fillers.score} / 100</p>
         <p>{format.format(fillers.per100Words)} muletillas por cada 100 palabras</p>
         <p>{fillers.wordCount} palabras</p>
-        {fillers.confirmed.length > 0 && <ul lang={contentLanguage} className="results-evidence">
+        {fillers.confirmed.length > 0 && <ul lang={contentLanguage} className="list-disc ps-ui-lg">
           {fillers.confirmed.map(({ word, count }) => <li key={word}><span>{word}</span> ({count})</li>)}
         </ul>}
       </Card>
@@ -48,7 +50,7 @@ function ScoreDetails({ score, language }: { score: AttemptScore; language: "ES"
           <dt>{labels.example}</dt><dd>{format.format(clarity.example)} / 1</dd>
           <dt>{labels.closing}</dt><dd>{format.format(clarity.closing)} / 1</dd>
         </dl>
-        {clarity.evidence.length > 0 && <ul className="results-evidence">
+        {clarity.evidence.length > 0 && <ul className="list-disc ps-ui-lg">
           {clarity.evidence.map(({ criterion, span }) => <li key={`${criterion}:${span}`}>
             {Object.hasOwn(clarityLabels, criterion) && <>{clarityLabels[criterion as keyof typeof clarityLabels]}{" "}</>}
             <q lang={contentLanguage}>{span}</q>
@@ -57,12 +59,12 @@ function ScoreDetails({ score, language }: { score: AttemptScore; language: "ES"
       </Card>
     </div>
     {tip && <Card><h2>{labels.officialTip}</h2><p lang={contentLanguage}>{tip}</p></Card>}
-    {transcript && <details>
-      <summary>{labels.transcript}</summary>
+    {transcript && <details className={detailsClass}>
+      <summary className={summaryClass}>{labels.transcript}</summary>
       <p lang={contentLanguage}>{transcript}</p>
     </details>}
-    <details>
-      <summary>{labels.methodology}</summary>
+    <details className={detailsClass}>
+      <summary className={summaryClass}>{labels.methodology}</summary>
       <p>{labels.methodDetails}</p>
       <dl>
         <dt>Método de transcripción</dt><dd>{methodology.stt}</dd>
@@ -79,7 +81,7 @@ export function ResultsPage() {
   const result = useAttemptStatus(attemptId);
   const attempt = result.data;
 
-  return <section className="recording-page results-page">
+  return <section className="recording-page grid gap-ui-md wrap-anywhere [&_a]:text-ui-link [&_a]:underline [&_dt]:font-ui-semibold">
     <h1>{labels.title}</h1>
     {!isAttemptId(attemptId) ? <p role="alert">No encontramos este intento.</p> :
       result.isPending ? <><p role="status">Cargando resultados…</p><Skeleton /></> :

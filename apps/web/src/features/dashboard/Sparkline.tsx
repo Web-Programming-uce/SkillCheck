@@ -9,7 +9,7 @@ export function Sparkline({ points }: { points: ScorePoint[] }) {
   }]);
   if (!points.length) return <p>No hay puntajes todavía.</p>;
   return <>
-    {plot.length > 0 && <svg viewBox="0 0 300 100" role="img" aria-labelledby={titleId} className="dashboard-chart">
+    {plot.length > 0 && <svg viewBox="0 0 300 100" role="img" aria-labelledby={titleId} className="w-full max-w-[38rem] text-ui-primary">
       <title id={titleId}>Progresión de puntajes</title>
       <polyline points={plot.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="2" />
       {plot.map(({ x, y }) => <circle key={x} cx={x} cy={y} r="3" fill="currentColor" />)}

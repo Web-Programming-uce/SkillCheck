@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage --coverage.provider=v8 --coverage.reporter=html --coverage.reporter=json-summary --coverage.reporter=text --coverage.include=src/**/*.{ts,tsx} --coverage.thresholds.lines=94.98 --reporter=default --reporter=junit --outputFile.junit=vitest-junit.xml",
     "check:contrast": "node ../../scripts/check-contrast.mjs",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run check:contrast"
   },
@@ -31,6 +32,7 @@
     "@types/node": "26.6.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
     "jsdom": "31.0.1",
     "react": "19.3.1",

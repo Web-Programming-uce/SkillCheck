@@ -9,4 +9,8 @@ The C4 views, integration paths, and diagrams are currently versioned under `../
 - [Audio attempt flow](audio-flow.md) — sequence from recording to score, request path through both Nginx layers, failure paths and the two-replica WebSocket limitation.
 - [Rendering strategy](rendering-strategy.md) — SSR, SSG, ISR, CSR and Jamstack mapped to SkillCheck (PROPUESTO).
 
+## Sprint 4 architecture documents (WP-137)
+
+- [Week 4 decision spikes](week4-decisions.md) - AI (R19, R21, R25), four-store (R11), Module Federation and Cloudflare (R04, R05), and the R10/R15 principle table, each with a default, its consequence and proposed Master text.
+
 Related decisions: [ADR-0003 to ADR-0007](../decisions/README.md) (PROPOSED).

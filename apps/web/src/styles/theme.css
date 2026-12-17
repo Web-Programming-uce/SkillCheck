@@ -2,3 +2,4 @@
 @import "@skillcheck/ui/tailwind-theme.css";
 @import "@skillcheck/ui/fonts.css";
 @import "@skillcheck/ui/components.css";
+@import "../styles.css";

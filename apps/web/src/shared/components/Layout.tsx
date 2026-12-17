@@ -4,6 +4,8 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../features/auth/authStore";
 import { useUIStore } from "../../stores/uiStore";
 
+const navLinkClass = "inline-flex min-h-ui-target items-center rounded-ui-md px-ui-sm font-ui-semibold text-ui-link [&:hover]:bg-ui-surface-raised";
+
 export function Layout() {
   const { user, signOut } = useAuthStore();
   const language = useUIStore((state) => state.language);
@@ -22,10 +24,14 @@ export function Layout() {
 
   return (
     <>
-      <a className="skip-link" href="#contenido" onClick={(event) => {
-        event.preventDefault();
-        main.current?.focus();
-      }}>
+      <a
+        className="fixed top-3 left-4 z-2 -translate-y-[175%] rounded-lg bg-ui-surface px-4 py-3 font-bold text-ui-link focus:translate-y-0"
+        href="#contenido"
+        onClick={(event) => {
+          event.preventDefault();
+          main.current?.focus();
+        }}
+      >
         Saltar al contenido
       </a>
 
@@ -38,17 +44,17 @@ export function Layout() {
             SkillCheck
           </Link>
 
-          <nav aria-label="Navegación principal" className="shell-nav flex flex-wrap items-center gap-2">
-            <Link to="/">Catálogo</Link>
+          <nav aria-label="Navegación principal" className="flex flex-wrap items-center gap-2">
+            <Link className={navLinkClass} to="/">Catálogo</Link>
             {user ? <>
-              <Link to="/panel">Panel</Link>
-              <Link to="/historial">Historial</Link>
-              <Link to="/perfil">Perfil</Link>
-              {user.roles.includes("ADMIN") && <Link to="/admin/retos">Administrar retos</Link>}
+              <Link className={navLinkClass} to="/panel">Panel</Link>
+              <Link className={navLinkClass} to="/historial">Historial</Link>
+              <Link className={navLinkClass} to="/perfil">Perfil</Link>
+              {user.roles.includes("ADMIN") && <Link className={navLinkClass} to="/admin/retos">Administrar retos</Link>}
               <Button variant="ghost" size="sm" onClick={() => void signOut().catch(() => undefined)}>
                 Cerrar sesión
               </Button>
-            </> : <Link to="/login">Iniciar sesión</Link>}
+            </> : <Link className={navLinkClass} to="/login">Iniciar sesión</Link>}
           </nav>
 
           <div className="flex flex-wrap items-end gap-2">
@@ -67,7 +73,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main id="contenido" tabIndex={-1} ref={main} className="page-width main-content">
+      <main id="contenido" tabIndex={-1} ref={main} className="page-width pt-[clamp(1.25rem,4vw,3rem)] pb-[max(3rem,env(safe-area-inset-bottom))]">
         <Outlet />
       </main>
     </>

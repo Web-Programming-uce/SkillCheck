@@ -7,6 +7,7 @@ import { nativeOAuthBridge, runningNativePlatform } from "./NativeOAuthPlatform"
 import type { AuthClient } from "./AuthClient";
 import { useAuthStore } from "./authStore";
 import { apiFetch, configureSession } from "../../shared/api/http";
+import { forgetCheckout, forgetCheckoutForOtherOwner } from "../premium/checkoutStorage";
 
 function configuredClient(): AuthClient | null {
   const native = runningNativePlatform();
@@ -46,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       renewal ??= client.renew().catch(() => null).then(async (token) => {
         if (currentSession.signal.aborted) return null;
         if (!token) {
+          forgetCheckout();
           clearSession();
           await client.clear();
         }
@@ -72,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!active || currentSession.signal.aborted || client.user !== identity) return false;
           client.user = { ...identity, roles: profile.roles };
         }
+        forgetCheckoutForOtherOwner(identity.id);
         useAuthStore.setState({ user: client.user, status: "authenticated" });
         return true;
       } catch {
@@ -84,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       client,
       completeSignIn,
       signOut: async () => {
+        forgetCheckout();
         clearSession();
         await renewal;
         try {

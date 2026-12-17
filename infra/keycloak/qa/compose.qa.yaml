@@ -1,0 +1,155 @@
+# WP-146 QA overlay: Caddy TLS ingress and Keycloak in production mode on one host.
+# Apply on top of compose.yaml only. Relative paths resolve from infra/. See README.md.
+
+x-core-qa: &core-qa
+  SKILLCHECK_ENV: qa
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB}
+  SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER}
+  SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+  WEBSOCKET_ALLOWED_ORIGINS: &allowed-origins https://${QA_APP_HOST:?Set QA_APP_HOST},https://localhost,http://tauri.localhost
+  KEYCLOAK_ISSUER_URI: &issuer https://${QA_AUTH_HOST:?Set QA_AUTH_HOST}/realms/skillcheck
+  # Resolves to Caddy on the private oidc network, so Core needs no internet egress.
+  KEYCLOAK_JWK_SET_URI: https://${QA_AUTH_HOST:?Set QA_AUTH_HOST}/realms/skillcheck/protocol/openid-connect/certs
+  KEYCLOAK_AUDIENCE: skillcheck-api
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      QA_APP_HOST: ${QA_APP_HOST:?Set QA_APP_HOST}
+      QA_AUTH_HOST: ${QA_AUTH_HOST:?Set QA_AUTH_HOST}
+    # The only service with public host ports.
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      edge:
+      auth-edge:
+        ipv4_address: 172.30.146.2
+      oidc:
+        aliases:
+          - ${QA_AUTH_HOST:?Set QA_AUTH_HOST}
+    volumes:
+      - ./keycloak/qa/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+  keycloak-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${KEYCLOAK_DB_NAME:?Set KEYCLOAK_DB_NAME}
+      POSTGRES_USER: ${KEYCLOAK_DB_USER:?Set KEYCLOAK_DB_USER}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+    networks: [identity]
+    volumes:
+      - keycloak-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      start_period: 20s
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    command: [start]
+    mem_limit: 1536m
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/${KEYCLOAK_DB_NAME:?Set KEYCLOAK_DB_NAME}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:?Set KEYCLOAK_DB_USER}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+      KC_HOSTNAME: https://${QA_AUTH_HOST:?Set QA_AUTH_HOST}
+      # Plain HTTP exists only on private networks. Caddy terminates TLS.
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_PROXY_TRUSTED_ADDRESSES: 172.30.146.2
+      KC_HEALTH_ENABLED: "true"
+    networks: [identity, auth-edge]
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl or wget: query the private management port with bash /dev/tcp.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      start_period: 120s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  postgres:
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+
+  core-a:
+    image: skillcheck-core:${SKILLCHECK_BUILD_SHA:?Set the deployed commit SHA}
+    mem_limit: 1g
+    environment: *core-qa
+    networks: [oidc]
+
+  core-b:
+    image: skillcheck-core:${SKILLCHECK_BUILD_SHA:?Set the deployed commit SHA}
+    mem_limit: 1g
+    environment: *core-qa
+    networks: [oidc]
+
+  gateway:
+    image: skillcheck-gateway:${SKILLCHECK_BUILD_SHA:?Set the deployed commit SHA}
+    mem_limit: 768m
+    ports: !reset []
+    environment:
+      GATEWAY_ALLOWED_ORIGINS: *allowed-origins
+
+  web:
+    image: skillcheck-web:${SKILLCHECK_BUILD_SHA:?Set the deployed commit SHA}
+    build:
+      args:
+        VITE_DEPLOYMENT_ENV: qa
+        VITE_AUTH_MODE: oidc
+        VITE_OIDC_AUTHORITY: *issuer
+        VITE_OIDC_CLIENT_ID: skillcheck-web
+    ports: !reset []
+    networks: [edge]
+    environment:
+      SKILLCHECK_ENV: qa
+      KEYCLOAK_ISSUER_URI: *issuer
+      SKILLCHECK_CSP_OIDC_ORIGIN: https://${QA_AUTH_HOST:?Set QA_AUTH_HOST}
+      SKILLCHECK_CSP_WS_ORIGINS: wss://${QA_APP_HOST:?Set QA_APP_HOST}
+
+networks:
+  # Caddy and web. Not internal: Caddy publishes ports and contacts Let's Encrypt.
+  edge:
+  # Caddy to Keycloak. Fixed subnet: Keycloak trusts only Caddy's address.
+  auth-edge:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.146.0/28
+          # Keeps dynamic addresses away from Caddy's .2.
+          ip_range: 172.30.146.8/29
+  # Core to Caddy, for the HTTPS JWKS endpoint.
+  oidc:
+    internal: true
+  # Keycloak to its own database.
+  identity:
+    internal: true
+
+volumes:
+  caddy-data:
+  caddy-config:
+  keycloak-db-data:

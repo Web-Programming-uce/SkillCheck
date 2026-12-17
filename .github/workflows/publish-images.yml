@@ -117,6 +117,7 @@ jobs:
           platforms: ${{ vars.QA_EC2_PLATFORM }}
           push: true
           tags: docker.io/${{ vars.DOCKERHUB_NAMESPACE }}/${{ matrix.image }}:sha-${{ github.sha }}
+          build-args: SKILLCHECK_BUILD_SHA=${{ github.sha }}
       - uses: docker/build-push-action@v6
         id: web-build
         if: matrix.image == 'skillcheck-web'
@@ -131,6 +132,8 @@ jobs:
             VITE_AUTH_MODE=oidc
             VITE_OIDC_AUTHORITY=${{ env.QA_OIDC_AUTHORITY }}
             VITE_OIDC_CLIENT_ID=${{ env.QA_OIDC_CLIENT_ID }}
+            VITE_BUILD_SHA=${{ github.sha }}
+            VITE_SENTRY_DSN=${{ vars.QA_WEB_SENTRY_DSN }}
       - name: Record image digest
         env:
           DIGEST: ${{ steps.build.outputs.digest || steps.web-build.outputs.digest }}

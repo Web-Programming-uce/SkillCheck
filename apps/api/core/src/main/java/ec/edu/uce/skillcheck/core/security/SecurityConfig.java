@@ -16,9 +16,9 @@ import org.springframework.security.web.SecurityFilterChain;
  *
  * <p>The API only accepts Bearer tokens, so CSRF protection is intentionally disabled: there are
  * no browser cookies or session state to protect. Public read access is limited to the challenge
- * catalog, the instance identity used by the load-balancer smoke test, actuator health, billing
- * webhooks (authenticated by HMAC) and the WebSocket handshake (authenticated on its first
- * message).</p>
+ * catalog, the instance identity used by the load-balancer smoke test, actuator health, the two
+ * signed billing webhooks (authenticated by HMAC) and the WebSocket handshake (authenticated on
+ * its first message).</p>
  */
 @Configuration
 @EnableWebSecurity
@@ -37,7 +37,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/challenges/**").permitAll()
                         .requestMatchers("/api/v1/instance", "/actuator/health").permitAll()
-                        .requestMatchers("/api/v1/webhooks/**", "/ws/**").permitAll()
+                        .requestMatchers("/api/v1/webhooks/billing", "/api/v1/webhooks/stripe").permitAll()
+                        .requestMatchers("/ws/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/challenges/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/challenges/**").hasRole("ADMIN")

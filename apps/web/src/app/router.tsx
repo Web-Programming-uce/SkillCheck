@@ -7,6 +7,7 @@ import { HistoryPage } from "../features/attempts/HistoryPage";
 import { AdminChallengesPage } from "../features/admin/AdminChallengesPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { ProfilePage } from "../features/auth/ProfilePage";
+import { PremiumPage } from "../features/premium/PremiumPage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { RoleRoute } from "../features/auth/RoleRoute";
 import { Layout } from "../shared/components/Layout";
@@ -51,6 +52,7 @@ export const router = createHashRouter([
         path: "perfil",
         element: <ProfilePage />,
       },
+      { path: "premium", element: <PremiumPage /> },
       {
         element: <RoleRoute role="ADMIN" />,
         children: [{ path: "admin/retos", element: <AdminChallengesPage /> }],

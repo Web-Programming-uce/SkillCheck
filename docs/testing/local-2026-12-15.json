@@ -1,0 +1,160 @@
+{
+  "core": {
+    "passed": 159,
+    "suites": {
+      "ec.edu.uce.skillcheck.core.attempt.adapter.in.web.AttemptControllerTest": 13,
+      "ec.edu.uce.skillcheck.core.attempt.adapter.out.storage.LocalAudioStorageAdapterTest": 5,
+      "ec.edu.uce.skillcheck.core.attempt.application.AttemptServiceTest": 21,
+      "ec.edu.uce.skillcheck.core.attempt.application.AudioRetentionJobTest": 1,
+      "ec.edu.uce.skillcheck.core.attempt.domain.AudioFormatTest": 4,
+      "ec.edu.uce.skillcheck.core.billing.BillingServiceTest": 6,
+      "ec.edu.uce.skillcheck.core.billing.BillingWebhookControllerTest": 6,
+      "ec.edu.uce.skillcheck.core.billing.WebhookSignatureVerifierTest": 6,
+      "ec.edu.uce.skillcheck.core.challenge.ChallengeControllerTest": 10,
+      "ec.edu.uce.skillcheck.core.challenge.ChallengeServiceTest": 4,
+      "ec.edu.uce.skillcheck.core.config.OpenApiContractTest": 5,
+      "ec.edu.uce.skillcheck.core.dashboard.AdminDashboardControllerTest": 2,
+      "ec.edu.uce.skillcheck.core.dashboard.DashboardControllerTest": 2,
+      "ec.edu.uce.skillcheck.core.dashboard.DashboardServiceTest": 4,
+      "ec.edu.uce.skillcheck.core.evaluation.adapter.out.clarity.RuleBasedClarityEvaluatorTest": 4,
+      "ec.edu.uce.skillcheck.core.evaluation.adapter.out.stt.FakeSpeechToTextAdapterTest": 2,
+      "ec.edu.uce.skillcheck.core.evaluation.application.EvaluationServiceTest": 8,
+      "ec.edu.uce.skillcheck.core.evaluation.application.TipSelectorTest": 2,
+      "ec.edu.uce.skillcheck.core.evaluation.config.AsyncConfigTest": 1,
+      "ec.edu.uce.skillcheck.core.evaluation.config.EvaluationWiringTest": 1,
+      "ec.edu.uce.skillcheck.core.evaluation.domain.DurationScorerTest": 3,
+      "ec.edu.uce.skillcheck.core.evaluation.domain.FillerDetectorTest": 6,
+      "ec.edu.uce.skillcheck.core.evaluation.domain.FillerScorerTest": 3,
+      "ec.edu.uce.skillcheck.core.evaluation.domain.RankMapperTest": 2,
+      "ec.edu.uce.skillcheck.core.evaluation.domain.ScoreCalculatorTest": 4,
+      "ec.edu.uce.skillcheck.core.instance.InstanceControllerTest": 2,
+      "ec.edu.uce.skillcheck.core.instance.InstanceServiceTest": 3,
+      "ec.edu.uce.skillcheck.core.realtime.AttemptStatusPublisherTest": 1,
+      "ec.edu.uce.skillcheck.core.realtime.AttemptStatusWebSocketHandlerTest": 8,
+      "ec.edu.uce.skillcheck.core.security.JwtAudienceValidatorTest": 2,
+      "ec.edu.uce.skillcheck.core.security.JwtDecoderConfigTest": 4,
+      "ec.edu.uce.skillcheck.core.security.KeycloakRoleConverterTest": 2,
+      "ec.edu.uce.skillcheck.core.security.SecurityConfigTest": 5,
+      "ec.edu.uce.skillcheck.core.user.MeControllerTest": 4,
+      "ec.edu.uce.skillcheck.core.user.UserServiceTest": 3
+    }
+  },
+  "gateway": {
+    "passed": 16,
+    "suites": {
+      "ec.edu.uce.skillcheck.gateway.GatewayRoutingTest": 10,
+      "ec.edu.uce.skillcheck.gateway.GatewayWebSocketTest": 1,
+      "ec.edu.uce.skillcheck.gateway.RateLimitDisabledTest": 1,
+      "ec.edu.uce.skillcheck.gateway.RateLimitFailOpenTest": 1,
+      "ec.edu.uce.skillcheck.gateway.TrustedProxyKeyResolverTest": 3
+    }
+  },
+  "web": {
+    "passed": 270,
+    "suites": {
+      "build-environment.test.ts": 4,
+      "src/app/queryClient.test.ts": 13,
+      "src/features/admin/challengeSchema.test.ts": 2,
+      "src/features/admin/useAdminChallenges.test.tsx": 1,
+      "src/features/attempts/ResultsPage.test.tsx": 2,
+      "src/features/attempts/api.test.ts": 7,
+      "src/features/attempts/attemptSocket.test.ts": 1,
+      "src/features/attempts/useAttemptStatus.test.tsx": 1,
+      "src/features/attempts/useRecordingSubmission.test.tsx": 4,
+      "src/features/auth/AuthProvider.test.tsx": 5,
+      "src/features/auth/NativeOidcClient.test.ts": 10,
+      "src/features/auth/schemas.test.ts": 11,
+      "src/features/challenges/Catalog.test.tsx": 6,
+      "src/features/challenges/api.test.ts": 10,
+      "src/features/challenges/queries.test.tsx": 3,
+      "src/features/dashboard/Sparkline.test.tsx": 2,
+      "src/features/recording/RecordingPage.test.tsx": 5,
+      "src/features/recording/components/ConsentForm.test.tsx": 3,
+      "src/features/recording/hooks/useAudioPreview.test.ts": 1,
+      "src/features/recording/hooks/useAudioRecorder.test.ts": 24,
+      "src/features/recording/hooks/useRecordingTimer.test.ts": 17,
+      "src/features/recording/media/audioFormat.test.ts": 24,
+      "src/features/recording/media/audioRecorder.test.ts": 27,
+      "src/features/recording/media/microphone.test.ts": 21,
+      "src/features/recording/validation/recordingValidation.test.ts": 36,
+      "src/shared/api/http.test.ts": 9,
+      "src/shared/components/ErrorBoundary.test.tsx": 3,
+      "src/shared/components/Layout.test.tsx": 2,
+      "src/shared/errors/errorMessages.test.tsx": 10,
+      "src/stores/uiStore.test.ts": 6
+    }
+  },
+  "ui": {
+    "passed": 62,
+    "suites": {
+      "tests/controls.test.tsx": 5,
+      "tests/display.test.tsx": 27,
+      "tests/overlays.test.tsx": 13,
+      "tests/tailwind.test.ts": 1,
+      "tests/theme.test.tsx": 16
+    }
+  },
+  "shared": {
+    "passed": 31,
+    "suites": {
+      "src/rank/rankMapper.test.ts": 21,
+      "tests/exports.test.ts": 2,
+      "tests/i18n.test.ts": 4,
+      "tests/tips.test.ts": 4
+    }
+  },
+  "playwright": {
+    "inventory": "Total: 32 tests in 6 files",
+    "passed": 32,
+    "cases": [
+      "ok  1 [chromium] › e2e\\specs\\auth-roles.spec.ts:3:1 › USER cannot enter challenge administration (870ms)",
+      "ok  2 [chromium] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on / (1.4s)",
+      "ok  3 [chromium] › e2e\\specs\\catalog.spec.ts:3:1 › catalog lists three accessible challenges and fits the viewport (664ms)",
+      "ok  5 [chromium] › e2e\\specs\\catalog.spec.ts:13:1 › keyboard skip link reveals its focus indicator and moves focus to main (604ms)",
+      "ok  4 [chromium] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /login (1.1s)",
+      "ok  7 [chromium] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /historial (1.1s)",
+      "ok  8 [chromium] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /panel (1.1s)",
+      "ok  9 [chromium] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on / (1.1s)",
+      "ok  6 [chromium] › e2e\\specs\\catalog.spec.ts:25:1 › catalog recovers after a 503 (4.5s)",
+      "ok 10 [chromium] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /login (926ms)",
+      "ok 12 [chromium] › e2e\\specs\\history.spec.ts:3:1 › history requests the next page (836ms)",
+      "ok 11 [chromium] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /historial (1.4s)",
+      "ok 13 [chromium] › e2e\\specs\\recording.spec.ts:9:1 › consent gates microphone access and denial is explained (1.0s)",
+      "ok 14 [chromium] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /panel (1.4s)",
+      "ok 16 [chromium] › e2e\\specs\\results.spec.ts:3:1 › review required offers another recording (773ms)",
+      "ok 17 [mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on / (1.1s)",
+      "ok 15 [chromium] › e2e\\specs\\recording.spec.ts:20:1 › retries audio for the same attempt (4.8s)",
+      "ok 18 [mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /login (893ms)",
+      "ok 19 [mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /historial (1.1s)",
+      "ok 20 [mobile-chrome] › e2e\\specs\\auth-roles.spec.ts:3:1 › USER cannot enter challenge administration (846ms)",
+      "ok 21 [mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /panel (1.3s)",
+      "ok 22 [mobile-chrome] › e2e\\specs\\catalog.spec.ts:3:1 › catalog lists three accessible challenges and fits the viewport (566ms)",
+      "ok 24 [mobile-chrome] › e2e\\specs\\catalog.spec.ts:13:1 › keyboard skip link reveals its focus indicator and moves focus to main (539ms)",
+      "ok 23 [mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on / (1.1s)",
+      "ok 26 [mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /login (895ms)",
+      "ok 27 [mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /historial (974ms)",
+      "ok 28 [mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /panel (978ms)",
+      "ok 29 [mobile-chrome] › e2e\\specs\\history.spec.ts:3:1 › history requests the next page (617ms)",
+      "ok 25 [mobile-chrome] › e2e\\specs\\catalog.spec.ts:25:1 › catalog recovers after a 503 (4.4s)",
+      "ok 30 [mobile-chrome] › e2e\\specs\\recording.spec.ts:9:1 › consent gates microphone access and denial is explained (641ms)",
+      "ok 31 [mobile-chrome] › e2e\\specs\\results.spec.ts:3:1 › review required offers another recording (673ms)",
+      "ok 32 [mobile-chrome] › e2e\\specs\\recording.spec.ts:20:1 › retries audio for the same attempt (4.5s)"
+    ]
+  },
+  "android-jvm": {
+    "suite": "NativeOAuthRequestTest",
+    "output": "JUnit version 4.13.2\n......\nTime: 0,014\n\nOK (6 tests)"
+  },
+  "history": [
+    "History labels - link \"intro · 1/12/2026 · Evaluado\":",
+    "  - /url: \"#/intentos/30000000-0000-4000-8000-000000000001\"",
+    "- link \"intro · 1/12/2026 · Evaluado\":",
+    "  - /url: \"#/intentos/30000000-0000-4000-8000-000000000002\"",
+    "Same visible text: \u001b[33mtrue\u001b[39m",
+    "History labels - link \"intro · 1/12/2026 · Evaluado\":",
+    "  - /url: \"#/intentos/30000000-0000-4000-8000-000000000001\"",
+    "- link \"intro · 1/12/2026 · Evaluado\":",
+    "  - /url: \"#/intentos/30000000-0000-4000-8000-000000000002\"",
+    "Same visible text: \u001b[33mtrue\u001b[39m"
+  ]
+}

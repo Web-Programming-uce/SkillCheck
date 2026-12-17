@@ -175,6 +175,8 @@ Set `VITE_DEPLOYMENT_ENV` explicitly for shared environments. QA and production 
 
 The page executes the shared `theme-init.js` before the application module. Its same-origin URL works with `script-src 'self'`.
 
+See the [session integration notes](../../docs/frontend/session.md) and [attempt integration notes](../../docs/frontend/attempts.md) for the original workflow contracts.
+
 ## Native builds
 
 Set `VITE_CLIENT_PLATFORM` and the approved `VITE_API_BASE_URL` before building the native bundle. Android development can use the documented emulator debug origin. Protected Android and Windows builds require HTTPS and use their respective native OAuth adapters with the system browser. Provision a public client for each platform. Build assets and the native package with identical issuer and client ID settings. A platform mismatch disables authentication instead of invoking a browser adapter inside a WebView.

@@ -1,4 +1,5 @@
 import type { Plugin } from "vite";
+import { sentryBuildConfig } from "./sentry-config";
 
 export function androidContentPolicy(env: Record<string, string>): Plugin {
   const origins = new Set<string>(["'self'"]);
@@ -8,9 +9,11 @@ export function androidContentPolicy(env: Record<string, string>): Plugin {
     origins.add((api.protocol === "https:" ? "wss://" : "ws://") + api.host);
   }
   if (env.VITE_AUTH_MODE === "oidc") origins.add(new URL(env.VITE_OIDC_AUTHORITY).origin);
+  const monitoring = sentryBuildConfig(env.VITE_SENTRY_DSN, env.VITE_BUILD_SHA);
+  if (monitoring) origins.add(monitoring.origin);
   const policy = [
     "default-src 'self'",
-    "script-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",

@@ -49,6 +49,7 @@ services:
     pull_policy: always
     environment:
       SKILLCHECK_ENV: ${SKILLCHECK_ENV:?Set qa or production}
+      SKILLCHECK_CSP_SENTRY_ORIGIN: ${SKILLCHECK_CSP_SENTRY_ORIGIN:-}
       SKILLCHECK_CSP_OIDC_ORIGIN: ${SKILLCHECK_CSP_OIDC_ORIGIN:?Set the issuer HTTPS origin}
       SKILLCHECK_CSP_WS_ORIGINS: wss://${SKILLCHECK_PUBLIC_HOST:?Set the approved HTTPS ingress host and optional port}
       KEYCLOAK_ISSUER_URI: ${KEYCLOAK_ISSUER_URI:?Set the same HTTPS issuer used by Core}

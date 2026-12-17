@@ -27,6 +27,10 @@ case "$issuer" in
 esac
 
 host='[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?'
+sentry_origin=${SKILLCHECK_CSP_SENTRY_ORIGIN:-}
+[ "$sentry_origin" = "$(cat /etc/skillcheck-sentry-origin)" ] || fail "Sentry origin must match the bundled configuration"
+[ -z "$sentry_origin" ] || match_csp_sources "$sentry_origin" "^https://$host\$" ||
+    fail "an exact HTTPS Sentry origin is required"
 case "$target" in
     qa|production)
         match_csp_sources "$oidc_origin" "^https://$host\$" || fail "an exact HTTPS issuer origin is required"

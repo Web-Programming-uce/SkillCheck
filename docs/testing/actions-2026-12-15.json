@@ -1,0 +1,312 @@
+{
+  "ci_sha": "2361aba652a8a832000f64a09dd8072e82e5a0e4",
+  "ci_run": 49653674531,
+  "archives": {
+    "maven-evidence": {
+      "id": 16933971247,
+      "digest": "sha256:4a0cdfb22c5c7d61e661c32d4d8d0997b66f558b7ada8aae8e1a4e36d1899cb9"
+    },
+    "load-instance-balance-b5615fe63ddee21bdca8a0169cfbbccaa801ecd0": {
+      "id": 16465120644,
+      "digest": "sha256:9f91c22be4b4e26f829edcf60b2d4348b627d405769117854b37e76f18d6fbc3"
+    },
+    "load-catalog-read-b5615fe63ddee21bdca8a0169cfbbccaa801ecd0": {
+      "id": 16464053264,
+      "digest": "sha256:32c1ea85afce1ae380424954b4912d599d5f8f9007650eac77d4133091355c8d"
+    },
+    "load-attempts-flow-b5615fe63ddee21bdca8a0169cfbbccaa801ecd0": {
+      "id": 16463988378,
+      "digest": "sha256:dc05d7c5501831d38155724435b37309a4f9b5acefb32cad31487a4ec0383cd5"
+    },
+    "load-search-b5615fe63ddee21bdca8a0169cfbbccaa801ecd0": {
+      "id": 16463488736,
+      "digest": "sha256:f13c822697b5b08672b56800607dfd1888ca7a2af055b6382de540b1c7406773"
+    }
+  },
+  "surefire": {
+    "core": {
+      "suites": 35,
+      "tests": 159,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "gateway": {
+      "suites": 5,
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "load": {
+    "instance-balance": {
+      "iterations": {
+        "count": 200,
+        "rate": 195.68846206239104
+      },
+      "checks": {
+        "passes": 200,
+        "fails": 0,
+        "thresholds": {
+          "rate==1": false
+        },
+        "value": 1
+      },
+      "http_reqs": {
+        "count": 200,
+        "rate": 195.68846206239104
+      },
+      "http_req_failed": {
+        "passes": 0,
+        "fails": 200,
+        "value": 0
+      },
+      "http_req_duration": {
+        "p(90)": 30.483764100000002,
+        "p(95)": 36.485847199999995,
+        "avg": 20.03018011,
+        "min": 7.353112,
+        "med": 17.8443535,
+        "max": 51.185432
+      },
+      "core_a_share": {
+        "passes": 100,
+        "fails": 100,
+        "thresholds": {
+          "rate>=0.30": false
+        },
+        "value": 0.5
+      },
+      "core_b_share": {
+        "passes": 100,
+        "fails": 100,
+        "thresholds": {
+          "rate>=0.30": false
+        },
+        "value": 0.5
+      }
+    },
+    "catalog-read": {
+      "iterations": {
+        "count": 443,
+        "rate": 14.733721922023044
+      },
+      "checks": {
+        "passes": 443,
+        "fails": 0,
+        "thresholds": {
+          "rate==1": false
+        },
+        "value": 1
+      },
+      "http_reqs": {
+        "rate": 14.733721922023044,
+        "count": 443
+      },
+      "http_req_failed": {
+        "passes": 0,
+        "fails": 443,
+        "thresholds": {
+          "rate<0.01": false
+        },
+        "value": 0
+      },
+      "http_req_duration": {
+        "p(90)": 13.1571622,
+        "p(95)": 14.549386499999997,
+        "avg": 10.372442744920997,
+        "min": 6.44316,
+        "med": 9.893987,
+        "max": 22.085999,
+        "thresholds": {
+          "p(95)<500": false
+        }
+      }
+    },
+    "attempts-flow": {
+      "iterations": {
+        "count": 3,
+        "rate": 0.9743702250372052
+      },
+      "checks": {
+        "passes": 9,
+        "fails": 0,
+        "thresholds": {
+          "rate==1": false
+        },
+        "value": 1
+      },
+      "http_reqs": {
+        "count": 13,
+        "rate": 4.222270975161222
+      },
+      "http_req_failed": {
+        "passes": 0,
+        "fails": 13,
+        "thresholds": {
+          "rate<0.01": false
+        },
+        "value": 0
+      },
+      "http_req_duration": {
+        "avg": 188.1308993846154,
+        "min": 16.361541,
+        "med": 126.719717,
+        "max": 693.964051,
+        "p(90)": 461.87704700000006,
+        "p(95)": 564.7938879999997
+      },
+      "attempt_total_ms": {
+        "avg": 631.6666666666666,
+        "min": 77,
+        "med": 776,
+        "max": 1042,
+        "p(90)": 988.8,
+        "p(95)": 1015.4,
+        "thresholds": {
+          "p(95)<30000": false
+        }
+      }
+    },
+    "search": {
+      "iterations": {
+        "count": 192,
+        "rate": 9.471462588467642
+      },
+      "checks": {
+        "passes": 192,
+        "fails": 0,
+        "thresholds": {
+          "rate==1": false
+        },
+        "value": 1
+      },
+      "http_reqs": {
+        "count": 193,
+        "rate": 9.520793122782576
+      },
+      "http_req_failed": {
+        "passes": 0,
+        "fails": 193,
+        "thresholds": {
+          "rate<0.01": false
+        },
+        "value": 0
+      },
+      "http_req_duration": {
+        "min": 8.757534,
+        "med": 12.88269,
+        "max": 66.099782,
+        "p(90)": 18.4005024,
+        "p(95)": 25.651482599999984,
+        "avg": 14.477761450777203,
+        "thresholds": {
+          "p(95)<800": false
+        }
+      }
+    }
+  },
+  "vitest": {
+    "job": 152933048803,
+    "lines": [
+      "2026-12-15T21:38:32.3580518Z packages/shared check:       Tests  31 passed (31)",
+      "2026-12-15T21:38:35.8361971Z packages/ui check:       Tests  62 passed (62)",
+      "2026-12-15T21:38:55.6225224Z apps/web check:       Tests  270 passed (270)"
+    ]
+  },
+  "browser": {
+    "pr": 55,
+    "head": "9f8ccbea3a106acf15ea9f642451ddf99a6f6272",
+    "run": 49608523150,
+    "job": 152771091559,
+    "lines": [
+      "2026-12-15T17:56:58.7088907Z Running 32 tests using 2 workers",
+      "2026-12-15T17:57:37.1512495Z   32 passed (39.4s)"
+    ]
+  },
+  "load_run": 48664818436,
+  "load_sha": "b5615fe63ddee21bdca8a0169cfbbccaa801ecd0",
+  "wp149": {
+    "head": "aafe02b0c9ee96137f17ae8111b703125e2e653b",
+    "run": 49703325472,
+    "artifacts": {
+      "rust-tests": {
+        "id": 16956666344,
+        "digest": "sha256:7369737fd3ec933e2e1903e953a47022adb079a81bd5f76911cb71cf9ea3de24"
+      },
+      "maven-evidence": {
+        "id": 16956491931,
+        "digest": "sha256:f47e9f97f39c5a9936822c98d7bea2e6db5897647366a33e11d22ec70afb7e8a"
+      },
+      "skillcheck-android": {
+        "id": 16955742822,
+        "digest": "sha256:7838cee4eb94682638dea05a52b6f41cac63fd43edf4e112743844e9b86f3a68"
+      },
+      "vitest-coverage": {
+        "id": 16955617807,
+        "digest": "sha256:e6587b6127383c6fcbe1de2072407faf3e4d761a93368c2a759a634094967918"
+      }
+    },
+    "results": {
+      "rust": [
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.22s"
+      ],
+      "core": {
+        "tests": 159,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "covered": 1090,
+        "total": 1468,
+        "html": 21080
+      },
+      "gateway": {
+        "tests": 16,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "covered": 79,
+        "total": 86,
+        "html": 3180
+      },
+      "android": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "web": {
+        "tests": 270,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "covered": 903,
+        "total": 1273,
+        "html": 16939
+      },
+      "ui": {
+        "tests": 62,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "covered": 161,
+        "total": 166,
+        "html": 5437
+      },
+      "shared": {
+        "tests": 31,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "covered": 17,
+        "total": 17,
+        "html": 6038
+      }
+    },
+    "browser_run": 49703325557,
+    "browser_result": [
+      "2026-12-16T02:40:22.1377469Z   32 passed (41.9s)"
+    ]
+  }
+}

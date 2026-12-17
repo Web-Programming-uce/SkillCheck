@@ -1,0 +1,17 @@
+Browser run for /csr (Playwright chromium, 1100x950)
+Generated at 2026-12-15T04:32:45.031Z
+Driver: @playwright/test 1.58.2 · Browser: chromium build 1259 (executablePath)
+Screenshots: csr-loading.png, csr-data.png, csr-error.png
+
+REQ GET http://127.0.0.1:4010/api/tips
+STATE loading captured
+RES 200 http://127.0.0.1:4010/api/tips
+STATE data captured
+DATA_TEXT DATA 6 tip(s), fetched at 2026-12-15T04:32:44.415Z Server rendering happens on every request · d7103490-c186-4c72-97ea-1680c9e5170e · 2026-12-15T04:19:03.937Z Static generation happens once, at build time · 37a5860e-1651-4d56-bc87-6691af01a
+STATE error captured (button)
+ERROR_TEXT ERROR Forced error: ?fail=1 is active. Remove it or press Recover to load the data again. TanStack Query has retries disabled here so the failure shows up immediately.
+FAIL_FLAG_ERROR ERROR Forced error: ?fail=1 is active. Remove it or press Recover to load the data again. TanStack Query has retries disabled here so the failure shows up immed
+REQ GET http://127.0.0.1:4010/api/tips
+RES 200 http://127.0.0.1:4010/api/tips
+STATE recovered to data
+RECOVERED_URL http://127.0.0.1:3100/csr

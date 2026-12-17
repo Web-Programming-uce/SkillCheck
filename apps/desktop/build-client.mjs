@@ -19,7 +19,7 @@ function run(program, parameters, cwd) {
   return result.status ?? 1;
 }
 
-function buildClient() {
+async function buildClient() {
   if (!existsSync(join(web, "package.json"))) {
     if (process.env.SKILLCHECK_ENV && process.env.SKILLCHECK_ENV !== "DEV") {
       throw new Error("QA and PROD require the shared React application.");
@@ -72,6 +72,11 @@ function buildClient() {
     process.env.SKILLCHECK_NATIVE_OIDC_CLIENT_ID = clientId;
   }
 
+  process.env.VITE_SENTRY_DSN ??= "";
+  process.env.VITE_BUILD_SHA ??= "";
+  const { sentryBuildConfig } = await import("../web/sentry-config.ts");
+  const monitoring = sentryBuildConfig(process.env.VITE_SENTRY_DSN, process.env.VITE_BUILD_SHA);
+  const connectOrigins = [oidcOrigin, monitoring?.origin].filter(Boolean);
   const pnpm = process.env.npm_execpath;
   if (!pnpm) throw new Error("Run this command through pnpm.");
   // pnpm sets npm_execpath to its executable or its JavaScript entry point.
@@ -88,7 +93,7 @@ function buildClient() {
   const csp = base.app.security.csp
     .replaceAll("ws://127.0.0.1:8081", socketOrigin)
     .replaceAll("http://127.0.0.1:8081", endpoint.origin)
-    .replace("connect-src ", "connect-src " + (oidcOrigin ? oidcOrigin + " " : ""));
+    .replace("connect-src ", "connect-src " + connectOrigins.map((origin) => origin + " ").join(""));
   const temporary = mkdtempSync(join(tmpdir(), "skillcheck-tauri-"));
   const overlay = join(temporary, "tauri.conf.json");
   try {
@@ -103,7 +108,7 @@ function buildClient() {
 }
 
 try {
-  process.exitCode = buildClient();
+  process.exitCode = await buildClient();
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

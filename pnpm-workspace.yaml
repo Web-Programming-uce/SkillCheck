@@ -1,5 +1,6 @@
 packages:
   - "apps/web"
+  - "apps/rendering-lab"
   - "apps/site"
   - "apps/mobile"
   - "apps/desktop"

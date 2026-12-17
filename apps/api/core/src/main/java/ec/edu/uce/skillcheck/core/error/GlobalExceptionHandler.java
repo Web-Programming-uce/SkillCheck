@@ -1,6 +1,9 @@
 package ec.edu.uce.skillcheck.core.error;
 
 import ec.edu.uce.skillcheck.core.attempt.application.AudioStorageException;
+import ec.edu.uce.skillcheck.core.error.BillingNotConfiguredException;
+import ec.edu.uce.skillcheck.core.error.BillingProviderException;
+import io.sentry.Sentry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
@@ -104,6 +107,19 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request);
     }
 
+    @ExceptionHandler(BillingNotConfiguredException.class)
+    public ResponseEntity<ApiError> handleBillingNotConfigured(
+            BillingNotConfiguredException ex, HttpServletRequest request) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(BillingProviderException.class)
+    public ResponseEntity<ApiError> handleBillingProvider(
+            BillingProviderException ex, HttpServletRequest request) {
+        log.warn("Billing provider request failed ({})", ex.getClass().getSimpleName());
+        return build(HttpStatus.BAD_GATEWAY, "The billing provider is temporarily unavailable.", request);
+    }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
@@ -170,6 +186,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
         log.error("Unexpected request failure ({})", ex.getClass().getSimpleName());
+        // MVC resolves this failure here before the SDK's fallback exception resolver can see it.
+        Sentry.captureException(ex);
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred.", request);
     }
 

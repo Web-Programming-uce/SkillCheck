@@ -1,6 +1,6 @@
 # ADR-0003 — Backend architecture
 
-- **Status:** PROPOSED — awaiting technical team ratification
+- **Status:** PROPOSED — awaiting technical team ratification at the Sprint 4 review; no approver has signed yet ([written reason and signature sheet](ratification-package.md))
 - **Date:** 2026-12-09
 - **Decision owner:** Technical team (Master approval register, Section 10.1)
 - **Author:** Jostin Lemache (Architect, week 3)
@@ -41,6 +41,16 @@ R02 requires a Java Spring Boot backend and R15 requires at least two architectu
 - Adapters: `AttemptPersistenceAdapter`, `LocalAudioStorageAdapter`, `ChallengeCatalogAdapter`, `FakeSpeechToTextAdapter`, `RuleBasedClarityEvaluator`, `JdbcEvaluationRepository`
 - Tests: `evaluation/domain/*Test`, `AttemptServiceTest`, `EvaluationServiceTest` (ports mocked), `AttemptControllerTest`
 - Gateway module: `apps/api/gateway/` (WP-105, PR #29)
+
+## Acceptance / sign-off
+
+Still `PROPOSED` on 2026-12-15. The decision is implemented and evidenced on `develop`, but the team review has not taken place and no approver has signed; [the decisions index](README.md) does not allow the author to accept a record, so the status is not changed here.
+
+| Role (Master §10.1) | Verdict | Name | Date |
+| --- | --- | --- | --- |
+| Technical team | PENDING | — | — |
+
+Agenda, signature sheet and the exact edits to apply after the meeting: [ratification package](ratification-package.md).
 
 ## Open questions
 

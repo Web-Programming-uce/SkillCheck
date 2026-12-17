@@ -1,6 +1,6 @@
 # ADR-0005 — Identity and security
 
-- **Status:** PROPOSED — awaiting technical/security reviewers' ratification
+- **Status:** PROPOSED — awaiting technical/security reviewers' ratification at the Sprint 4 review; no approver has signed yet ([written reason and signature sheet](ratification-package.md))
 - **Date:** 2026-12-09
 - **Decision owner:** Technical/Security reviewers (Master approval register, Section 10.1)
 - **Author:** Jostin Lemache (Architect, week 3)
@@ -40,6 +40,16 @@ R05 names Cloudflare, Keycloak and CORS; R26 requires OWASP controls; R03 requir
 - `apps/api/gateway/.../GatewayCorsConfiguration.java`, `RateLimitConfiguration.java`, `TrustedProxyKeyResolver.java`; tests `RateLimitFailOpenTest`, `RateLimitDisabledTest`, `TrustedProxyKeyResolverTest` — WP-105, PR #29
 - `infra/nginx/web.conf` (headers and CSP); `apps/desktop/src-tauri/tauri.conf.json` (CSP) — WP-105, WP-107
 - Not present: Google identity provider in the realm, Cloudflare configuration, client-side login
+
+## Acceptance / sign-off
+
+Still `PROPOSED` on 2026-12-15. Keycloak, the gateway CORS and rate-limit configuration, and the Nginx and Tauri CSP are implemented and evidenced on `develop`, but the review has not taken place and no security reviewer has signed; [the decisions index](README.md) does not allow the author to accept a record, so the status is not changed here.
+
+| Role (Master §10.1) | Verdict | Name | Date |
+| --- | --- | --- | --- |
+| Technical/Security reviewers | PENDING | — | — |
+
+Agenda, signature sheet and the exact edits to apply after the meeting: [ratification package](ratification-package.md).
 
 ## Open questions
 

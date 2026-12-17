@@ -67,9 +67,9 @@ export function ChallengeFormDialog({ challenge, close }: { challenge?: Challeng
       <Form noValidate>
         {fields.map(([name, label, choices]) => {
           const error = touched[name] ? errors[name] : undefined;
-          return <div key={name} className="workflow-field">
+          return <div key={name} className="mb-3 grid gap-1">
             <label htmlFor={`challenge-${name}`}>{label}</label>
-            <Field id={`challenge-${name}`} name={name}
+            <Field className="admin-control" id={`challenge-${name}`} name={name}
               as={choices ? "select" : name === "description" ? "textarea" : "input"}
               type={name === "durationSeconds" ? "number" : "text"}
               disabled={isSubmitting || (name === "id" && Boolean(challenge))}

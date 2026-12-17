@@ -127,6 +127,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pnpm install --frozen-lockfile
+      - name: Protect existing coverage thresholds
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          python3 scripts/check_coverage_floors.py "$BASE_SHA"
       - run: pnpm run check:repo
       - run: node --check scripts/demo.mjs
       - run: python3 -m unittest discover -s tests/smoke
@@ -147,7 +154,27 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir apps/web run lint
       - run: pnpm --dir apps/web run typecheck
-      - run: pnpm --dir apps/web run test
+      - name: Run web, UI and shared tests with line thresholds
+        run: pnpm -r --no-bail run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vitest-coverage
+          if-no-files-found: error
+          path: |
+            apps/web/coverage/
+            packages/ui/coverage/
+            packages/shared/coverage/
+            apps/web/vitest-junit.xml
+            packages/ui/vitest-junit.xml
+            packages/shared/vitest-junit.xml
+      - name: Require all HTML reports
+        run: |
+          for module in apps/web packages/ui packages/shared; do
+            test -s "$module/coverage/index.html"
+            test -s "$module/coverage/coverage-summary.json"
+            test -s "$module/vitest-junit.xml"
+          done
       - run: pnpm --dir apps/web run build
         env:
           VITE_DEPLOYMENT_ENV: ${{ needs.detect.outputs.deployment }}
@@ -182,18 +209,26 @@ jobs:
           count=$(find apps/api -path '*/surefire-reports/TEST-*.xml' | wc -l)
           echo "Surefire test suites: $count" >> "$GITHUB_STEP_SUMMARY"
           test "$count" -gt 0
+          for module in core gateway; do
+            test -s "apps/api/$module/target/site/jacoco/index.html"
+            test -s "apps/api/$module/target/site/jacoco/jacoco.xml"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: maven-evidence
           path: |
             maven-verify*.log
+            apps/api/**/target/site/jacoco/
             apps/api/**/target/surefire-reports/
             apps/api/**/target/failsafe-reports/
 
+  audio-wasm:
+    uses: ./.github/workflows/wasm.yml
+
   android:
     name: Capacitor Android debug build
-    needs: detect
+    needs: [detect, audio-wasm]
     if: needs.detect.outputs.web != '' && needs.detect.outputs.android != ''
     runs-on: ubuntu-latest
     steps:
@@ -211,6 +246,10 @@ jobs:
         with:
           packages: "platform-tools platforms;android-36 build-tools;35.0.0"
       - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-wasm-client
+          path: packages/audio-wasm/generated
       - name: Build and sync Android
         env:
           VITE_CLIENT_PLATFORM: android
@@ -218,12 +257,13 @@ jobs:
           VITE_AUTH_MODE: ${{ needs.detect.outputs.auth_mode }}
           VITE_OIDC_AUTHORITY: ${{ needs.detect.outputs.oidc_authority }}
           VITE_OIDC_CLIENT_ID: ${{ needs.detect.outputs.android_oidc_client_id }}
+          VITE_BUILD_SHA: ${{ github.sha }}
           VITE_API_BASE_URL: ${{ needs.detect.outputs.ingress }}
         run: |
           pnpm --dir apps/web run build
           pnpm --dir apps/mobile exec cap sync android
           cd apps/mobile/android
-          bash gradlew --no-daemon assembleDebug
+          bash gradlew --no-daemon testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -231,10 +271,11 @@ jobs:
           path: |
             apps/mobile/android/app/build/outputs/apk/debug/*.apk
             apps/mobile/android/**/build/reports/
+            apps/mobile/android/app/build/test-results/testDebugUnitTest/TEST-*.xml
 
   desktop:
     name: Tauri Windows build
-    needs: detect
+    needs: [detect, audio-wasm]
     if: needs.detect.outputs.desktop != ''
     runs-on: windows-latest
     steps:
@@ -250,6 +291,21 @@ jobs:
           workspaces: apps/desktop/src-tauri
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @skillcheck/desktop check
+      - name: Record native Rust tests
+        shell: pwsh
+        run: |
+          cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib 2>&1 | Tee-Object -FilePath rust-tests.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-tests
+          path: rust-tests.log
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-wasm-client
+          path: packages/audio-wasm/generated
       - name: Build Windows executable
         shell: pwsh
         env:
@@ -259,6 +315,7 @@ jobs:
           VITE_AUTH_MODE: ${{ needs.detect.outputs.auth_mode }}
           VITE_OIDC_AUTHORITY: ${{ needs.detect.outputs.oidc_authority }}
           VITE_OIDC_CLIENT_ID: ${{ needs.detect.outputs.windows_oidc_client_id }}
+          VITE_BUILD_SHA: ${{ github.sha }}
           VITE_API_BASE_URL: ${{ needs.detect.outputs.ingress }}
         run: |
           if ($env:SKILLCHECK_ENV -eq 'DEV') { Remove-Item Env:VITE_API_BASE_URL -ErrorAction SilentlyContinue }
@@ -326,7 +383,7 @@ jobs:
 
   qa-gate:
     name: Integration readiness
-    needs: [detect, workspace, web, java, android, desktop, compose-smoke]
+    needs: [detect, workspace, web, java, audio-wasm, android, desktop, compose-smoke]
     if: always()
     runs-on: ubuntu-latest
     env:

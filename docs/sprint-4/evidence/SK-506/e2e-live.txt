@@ -1,0 +1,19 @@
+$ node e2e/clean-cache.mjs && playwright test -c e2e/playwright.config.ts --grep-invert @api-off
+[e2e] cleared C:\Users\joseg\repos\Web-Programming-Doc-Work\apps\rendering-lab\.next\cache
+(node:18556) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[WebServer] ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+
+Running 6 tests using 1 worker
+
+(node:15544) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\specs\csr.spec.ts:28:3 › CSR renders the three states in the browser › loading, then data, from a response held by page.route (817ms)
+  ok 2 [chromium] › e2e\specs\csr.spec.ts:61:3 › CSR renders the three states in the browser › error, when page.route aborts the request (544ms)
+  ok 3 [chromium] › e2e\specs\csr.spec.ts:71:3 › CSR renders the three states in the browser › the error state recovers when the route allows the request again (599ms)
+ISR b45f6eea-c332-4bcd-a5b8-4bab53611949: before=3, stale=3, after=4, api=3
+  ok 4 [chromium] › e2e\specs\isr.spec.ts:18:3 › ISR regenerates after the window › a tip added after the first render appears without a rebuild (11.7s)
+  ok 5 [chromium] › e2e\specs\ssr.spec.ts:11:3 › SSR renders per request › two User-Agents receive different documents from the same URL (50ms)
+  ok 6 [chromium] › e2e\specs\ssr.spec.ts:41:3 › SSR renders per request › the browser shows the User-Agent that the request carried (446ms)
+
+  6 passed (19.3s)

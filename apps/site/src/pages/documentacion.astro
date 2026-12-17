@@ -1,0 +1,32 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+---
+<SiteLayout title="Documentación pública" description="Guía de preparación, permisos del micrófono y lectura de resultados en SkillCheck.">
+  <section class="site-container pt-12 md:pt-20">
+    <h1 class="page-heading">Documentación pública</h1>
+    <p class="mt-5 max-w-xl text-ui-lg text-ui-text-muted">Prepara tu micrófono, entiende la evaluación y consulta qué ocurre con tus intentos.</p>
+    <div class="mt-8 grid items-start gap-4 md:grid-cols-[15rem_1fr]">
+      <nav aria-label="En esta página" class="site-card">
+        <ul class="grid">
+          <li><a class="text-link" href="#microfono">Micrófono y consentimiento</a></li>
+          <li><a class="text-link" href="#evaluacion">Lectura de la evaluación</a></li>
+          <li><a class="text-link" href="#historial">Historial de intentos</a></li>
+        </ul>
+      </nav>
+      <div class="grid gap-4">
+        <section class="site-card scroll-mt-4" id="microfono">
+          <h2 class="text-xl font-ui-bold">Micrófono y consentimiento</h2>
+          <p class="mt-2 text-ui-text-muted">Elige un espacio tranquilo y comprueba que tu micrófono funciona. Si lo bloqueaste, puedes revisar los permisos de la aplicación o del navegador y volver a intentarlo.</p>
+        </section>
+        <section class="site-card scroll-mt-4" id="evaluacion">
+          <h2 class="text-xl font-ui-bold">Lectura de la evaluación</h2>
+          <p class="mt-2 text-ui-text-muted">La evaluación tiene en cuenta la duración, el control de muletillas y la claridad. Un intento que requiere revisión puede aparecer sin puntuación.</p>
+        </section>
+        <section class="site-card scroll-mt-4" id="historial">
+          <h2 class="text-xl font-ui-bold">Historial de intentos</h2>
+          <p class="mt-2 text-ui-text-muted">El historial y los resultados se consultan desde tu cuenta de SkillCheck. La guía pública no contiene grabaciones ni resultados de usuarios.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

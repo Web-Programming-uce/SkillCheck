@@ -1,6 +1,6 @@
 # ADR-0007 — Networking
 
-- **Status:** PROPOSED — awaiting architecture reviewers' ratification
+- **Status:** PROPOSED — awaiting architecture reviewers' ratification at the Sprint 4 review; no approver has signed yet ([written reason and signature sheet](ratification-package.md))
 - **Date:** 2026-12-09
 - **Decision owner:** Architecture reviewers (Master approval register, Section 10.1)
 - **Author:** Jostin Lemache (Architect, week 3)
@@ -40,6 +40,16 @@ R12 requires an API gateway, R13 a load balancer and R14 at least three communic
 - `apps/api/core/.../realtime/` and `apps/api/core/README.md` "Two-replica limitation" — WP-98
 - `apps/api/core/.../billing/` (HMAC signature, event-id deduplication) — WP-98
 - Not present: AWS ALB configuration, Cloudflare, GraphQL/gRPC/SOAP modules, cross-replica event channel
+
+## Acceptance / sign-off
+
+Still `PROPOSED` on 2026-12-15. The gateway routes, the REST and WebSocket tests, the Nginx edge configuration and the billing webhook are implemented and evidenced on `develop`, but the review has not taken place and no architecture reviewer has signed; [the decisions index](README.md) does not allow the author to accept a record, so the status is not changed here.
+
+| Role (Master §10.1) | Verdict | Name | Date |
+| --- | --- | --- | --- |
+| Architecture reviewers | PENDING | — | — |
+
+Agenda, signature sheet and the exact edits to apply after the meeting: [ratification package](ratification-package.md).
 
 ## Open questions
 

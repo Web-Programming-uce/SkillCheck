@@ -7,6 +7,7 @@ import { DeleteChallengeDialog } from "./DeleteChallengeDialog";
 import { difficulties } from "./challengeSchema";
 
 type Dialog = { type: "edit"; challenge?: Challenge } | { type: "delete"; challenge: Challenge };
+const buttonFocusClass = "focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-offset-2";
 
 export function AdminChallengesPage() {
   const [filters, setFilters] = useState({ q: "", language: "", difficulty: "", page: 0 });
@@ -16,16 +17,16 @@ export function AdminChallengesPage() {
   return <section className="recording-page">
     <h1>Administrar retos</h1>
     <Button onClick={() => setDialog({ type: "edit" })}>Nuevo reto</Button>
-    <form className="workflow-filters" onSubmit={(event) => {
+    <form className="flex flex-wrap items-center gap-3" onSubmit={(event) => {
       event.preventDefault();
       setFilters({ ...filters, q: search.trim(), page: 0 });
     }}>
-      <label>Buscar retos <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-      <Button type="submit">Buscar</Button>
-      <label>Idioma <select value={filters.language} onChange={(event) => setFilters({ ...filters, language: event.target.value, page: 0 })}>
+      <label>Buscar retos <input className="admin-control" type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+      <Button className={buttonFocusClass} type="submit">Buscar</Button>
+      <label>Idioma <select className="admin-control" value={filters.language} onChange={(event) => setFilters({ ...filters, language: event.target.value, page: 0 })}>
         <option value="">Todos</option><option value="ES">Español</option><option value="EN">Inglés</option>
       </select></label>
-      <label>Dificultad <select value={filters.difficulty} onChange={(event) => setFilters({ ...filters, difficulty: event.target.value, page: 0 })}>
+      <label>Dificultad <select className="admin-control" value={filters.difficulty} onChange={(event) => setFilters({ ...filters, difficulty: event.target.value, page: 0 })}>
         <option value="">Todas</option>
         {difficulties.map((value) => <option key={value} value={value}>{value}</option>)}
       </select></label>
@@ -33,8 +34,9 @@ export function AdminChallengesPage() {
     {query.isPending ? <p role="status">Cargando retos…</p> : query.isError ?
       <p role="alert">No pudimos cargar los retos. <button onClick={() => void query.refetch()}>Reintentar</button></p> :
       !query.data.content.length ? <p>No hay retos para estos filtros.</p> :
-      <div className="workflow-table">
-        <table aria-label="Retos">
+      <div className="max-w-full overflow-x-auto">
+        <table aria-label="Retos" className="w-full border-collapse [&_:is(th,td)]:border-b [&_:is(th,td)]:border-ui-divider
+          [&_:is(th,td)]:p-2 [&_:is(th,td)]:text-start [&_td_button]:m-[.15rem]">
           <thead><tr><th scope="col">Título</th><th scope="col">Idioma</th><th scope="col">Dificultad</th><th scope="col">Acciones</th></tr></thead>
           <tbody>{query.data.content.map((challenge) => <tr key={challenge.id}>
             <th scope="row">{challenge.title}</th><td>{challenge.language}</td><td>{challenge.difficulty}</td>
@@ -43,11 +45,11 @@ export function AdminChallengesPage() {
           </tr>)}</tbody>
         </table>
       </div>}
-    <nav className="workflow-filters" aria-label="Paginación">
-      <Button variant="secondary" disabled={filters.page === 0 || query.isPlaceholderData}
+    <nav className="flex flex-wrap items-center gap-3" aria-label="Paginación">
+      <Button className={buttonFocusClass} variant="secondary" disabled={filters.page === 0 || query.isPlaceholderData}
         onClick={() => setFilters({ ...filters, page: filters.page - 1 })}>Anterior</Button>
       <span>Página {filters.page + 1}</span>
-      <Button variant="secondary" disabled={!query.data || query.isPlaceholderData || filters.page + 1 >= query.data.totalPages}
+      <Button className={buttonFocusClass} variant="secondary" disabled={!query.data || query.isPlaceholderData || filters.page + 1 >= query.data.totalPages}
         onClick={() => setFilters({ ...filters, page: filters.page + 1 })}>Siguiente</Button>
     </nav>
     {dialog?.type === "edit" && <ChallengeFormDialog challenge={dialog.challenge} close={() => setDialog(null)} />}

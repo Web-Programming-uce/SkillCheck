@@ -1,0 +1,303 @@
+openapi: 3.0.3
+info:
+  title: SkillCheck billing checkout
+  version: v1
+  description: |
+    Official contract for the Sprint 4 Stripe test-mode Checkout integration (WP-142 / SK-106).
+
+    **Test mode only.** Stripe does not support Ecuadorian merchants (Master RISK-06), so no live
+    mode is offered: live keys are never read from the repository, `POST /api/v1/webhooks/stripe`
+    rejects `livemode: true`, and both endpoints stay disabled with `503` when their configuration
+    is missing. When a Stripe test account is not available, the backend contract is implemented
+    and exercised against a mock provider, and the deviation is recorded in
+    `docs/sprint-4/evidence/SK-106.md`.
+
+    **Flows.**
+
+    1. An authenticated learner calls `POST /api/v1/billing/checkout-session` with no request
+       body. The backend derives the learner identifier from the JWT `sub`, creates a Stripe
+       Checkout session in test mode with `client_reference_id` and `metadata[userId]` set to that
+       subject, a one-off inline test price and the HTTPS return URLs from configuration, and
+       returns `{checkoutUrl, sessionId}`.
+    2. The client opens `checkoutUrl` (hosted Stripe Checkout, origin `https://checkout.stripe.com`,
+       path `/c/pay/cs_test_<id>`, `/g/pay/cs_test_<id>` or `/pay/cs_test_<id>`). Card data never reaches SkillCheck.
+    3. Stripe redirects back to the configured success URL (`<app>/#/premium`) or cancel URL
+       (`<app>/#/premium?checkout=cancelled`). The return URL is a navigation hint only and never
+       grants entitlement.
+    4. Stripe sends `checkout.session.completed` to `POST /api/v1/webhooks/stripe`, signed with
+       `Stripe-Signature: t=<unix>,v1=<hex>` using the endpoint secret. The shared verifier checks
+       the HMAC-SHA256 over `t + "." + rawBody` and the 300-second tolerance. The learner is read
+       from `data.object.metadata.userId`, falling back to `data.object.client_reference_id`.
+       Event identifiers are deduplicated in `processed_events`.
+    5. The client reads `GET /api/v1/me`; the profile reports `entitlement: DEMO_PREMIUM` once the
+       webhook transaction has committed. This is the only positive confirmation.
+
+    **Errors.** Signature failures and malformed payloads return a generic `400`; repeated event
+    identifiers return `200 {"status":"duplicate"}`; an unconfigured secret returns `503`; a Stripe
+    API failure returns a generic `502` without provider details or credentials.
+
+    The committed service contract in `docs/api/openapi.json` mirrors these operations. The
+    matching frontend assumptions are described in `docs/frontend/premium-checkout.md`.
+  license:
+    name: Academic project - UCE
+servers:
+  - url: /
+    description: Same-origin SkillCheck API (gateway or Core directly in local development)
+tags:
+  - name: Billing
+    description: Stripe test-mode Checkout sessions and signed webhooks.
+  - name: Current user
+    description: Authenticated profile, the source of truth for entitlement.
+paths:
+  /api/v1/billing/checkout-session:
+    post:
+      tags: [Billing]
+      summary: Create a Stripe test-mode Checkout session
+      description: |
+        Requires a bearer JWT. No request body is accepted or required. The learner identifier is
+        the validated JWT `sub`; values sent by the client are ignored. The backend calls
+        `POST https://api.stripe.com/v1/checkout/sessions` with `mode=payment`,
+        `client_reference_id=<sub>`, `metadata[userId]=<sub>`, a one-off inline test price
+        (`amount-cents` / `currency` configuration) and the configured HTTPS success and cancel
+        URLs. The provider must return explicit boolean `livemode: false` and a test session ID.
+        The hosted URL must use `https://checkout.stripe.com` with a `/c/pay/`, `/g/pay/` or
+        `/pay/` path followed by the exact session ID returned by Stripe.
+      operationId: createCheckoutSession
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Test-mode Checkout session created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutSessionResponse'
+              example:
+                checkoutUrl: https://checkout.stripe.com/c/pay/cs_test_example
+                sessionId: cs_test_example
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '502':
+          description: Stripe rejected or failed the Checkout session request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          description: Stripe test key or HTTPS return URLs are not configured.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/webhooks/stripe:
+    post:
+      tags: [Billing]
+      summary: Receive a signed Stripe test-mode webhook
+      description: |
+        Public route authenticated by the Stripe signature, not by a bearer token. Stripe sends
+        `Stripe-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC-SHA256(STRIPE_WEBHOOK_SECRET,
+        t + "." + rawBody)`; timestamps outside 300 seconds and mismatched digests return `400`.
+        A signed `checkout.session.completed` grants `DEMO_PREMIUM` for a test session with
+        `mode: payment`, `status: complete` and `payment_status: paid`. The learner comes
+        from `data.object.metadata.userId` or `data.object.client_reference_id`. When both are
+        present, they must match. Ineligible sessions and events without explicit boolean
+        `livemode: false` return `400`. A retry with the same event ID returns `duplicate`.
+        Other test event types return `ignored`.
+      operationId: receiveStripeWebhook
+      parameters:
+        - name: Stripe-Signature
+          in: header
+          required: true
+          description: Stripe signature header `t=<unix>,v1=<hex>`.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StripeEvent'
+      responses:
+        '200':
+          description: Result of processing the event.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookResult'
+              example:
+                status: processed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '503':
+          description: The Stripe webhook secret is not configured.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /api/v1/me:
+    get:
+      tags: [Current user]
+      summary: Read the authenticated profile and entitlement
+      description: |
+        The `sub` of the bearer token is the learner identifier. `entitlement` is `FREE` by
+        default and becomes `DEMO_PREMIUM` after the signed checkout webhook commits. The client
+        treats a fresh `DEMO_PREMIUM` response as the only positive checkout confirmation and
+        never infers entitlement from a return URL parameter.
+      operationId: getMe
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile, roles and entitlement.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+              example:
+                id: user-1
+                email: learner@skillcheck.test
+                displayName: Learner
+                roles: [USER]
+                entitlement: DEMO_PREMIUM
+                preferences:
+                  preferredLanguage: ES
+                  audioRetentionDays: 7
+                  weeklyReportOptIn: false
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    BadRequest:
+      description: Malformed payload or invalid signature; details are never echoed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    CheckoutSessionResponse:
+      type: object
+      required: [checkoutUrl, sessionId]
+      properties:
+        checkoutUrl:
+          type: string
+          format: uri
+          description: >-
+            HTTPS URL on checkout.stripe.com (`/c/pay/`, `/g/pay/` or `/pay/`, followed by the returned test session ID).
+          example: https://checkout.stripe.com/c/pay/cs_test_example
+        sessionId:
+          type: string
+          description: Stripe Checkout session identifier.
+          pattern: '^cs_test_[A-Za-z0-9_]+$'
+          example: cs_test_example
+    MeResponse:
+      type: object
+      required: [id, email, displayName, roles, entitlement, preferences]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        displayName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [USER, ADMIN]
+        entitlement:
+          type: string
+          enum: [FREE, DEMO_PREMIUM]
+        preferences:
+          type: object
+          properties:
+            preferredLanguage:
+              type: string
+              enum: [ES, EN]
+            audioRetentionDays:
+              type: integer
+              minimum: 1
+              maximum: 30
+            weeklyReportOptIn:
+              type: boolean
+    StripeEvent:
+      type: object
+      required: [id, type, livemode, data]
+      properties:
+        id:
+          type: string
+          example: evt_example
+        type:
+          type: string
+          example: checkout.session.completed
+        livemode:
+          type: boolean
+          enum: [false]
+          description: Live-mode events are rejected with 400.
+        data:
+          type: object
+          properties:
+            object:
+              type: object
+              properties:
+                id:
+                  type: string
+                  example: cs_test_example
+                mode:
+                  type: string
+                  example: payment
+                status:
+                  type: string
+                  example: complete
+                payment_status:
+                  type: string
+                  example: paid
+                client_reference_id:
+                  type: string
+                  description: Fallback learner identifier.
+                metadata:
+                  type: object
+                  properties:
+                    userId:
+                      type: string
+                      description: Preferred learner identifier.
+    WebhookResult:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [processed, duplicate, ignored]
+    ApiError:
+      type: object
+      required: [timestamp, status, error, message, path]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string

@@ -1,0 +1,17 @@
+syntax = "proto3";
+package skillcheck.evaluation.v1;
+option java_multiple_files = true;
+
+// All three subscores are required and must be finite percentages in [0,100].
+message EvaluationRequest {
+  optional double duration = 1;
+  optional double filler = 2;
+  optional double clarity = 3;
+}
+message EvaluationReply {
+  int32 total = 1; // Half-up rounded 30/40/30 weighted score.
+  string rank = 2;
+}
+service Evaluation {
+  rpc Evaluate(EvaluationRequest) returns (EvaluationReply);
+}

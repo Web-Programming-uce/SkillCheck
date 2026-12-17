@@ -1,6 +1,6 @@
 # ADR-0004 — Client architecture
 
-- **Status:** PROPOSED — awaiting technical team ratification
+- **Status:** PROPOSED — awaiting technical team ratification at the Sprint 4 review; no approver has signed yet ([written reason and signature sheet](ratification-package.md))
 - **Date:** 2026-12-09
 - **Decision owner:** Technical team (Master approval register, Section 10.1)
 - **Author:** Jostin Lemache (Architect, week 3)
@@ -39,7 +39,19 @@ SkillCheck must run on web, Android and Windows with the same primary features (
 - `apps/mobile/` (Capacitor, `RECORD_AUDIO`) and `apps/desktop/src-tauri/tauri.conf.json` (CSP with `media-src` and WebSocket) — WP-107, PR #30; manual evidence in [native-mic-test.md](../sprint-3/native-mic-test.md)
 - `apps/site/README.md` — Astro planned, not scaffolded
 - `packages/ui/`, `apps/ui-labs/` — WP-114…WP-116
-- Microfrontends and `apps/rendering-lab`: not present
+- Microfrontends: not present. `apps/rendering-lab/`: present — Next.js lab with SSR, SSG, ISR, CSR, Jamstack and one Pages Router route (WP-125, WP-132 to WP-134; evidence in `docs/sprint-4/evidence/SK-101.md` to `SK-104.md`)
+
+## Acceptance / sign-off
+
+Still `PROPOSED` on 2026-12-15. The decision is implemented and evidenced on `develop`, but the team review has not taken place and no approver has signed; [the decisions index](README.md) does not allow the author to accept a record, so the status is not changed here.
+
+**Administrative progress (not a ratification):** the open question about the rendering lab is resolved — `apps/rendering-lab` exists with owner José Cuadro and Jira WP-125, WP-132, WP-133, WP-134 and WP-136. Module Federation remains unimplemented.
+
+| Role (Master §10.1) | Verdict | Name | Date |
+| --- | --- | --- | --- |
+| Technical team | PENDING | — | — |
+
+Agenda, signature sheet and the exact edits to apply after the meeting: [ratification package](ratification-package.md).
 
 ## Open questions
 
