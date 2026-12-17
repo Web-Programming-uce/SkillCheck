@@ -34,7 +34,9 @@ class OpenApiContractTest {
         paths.put("/api/v1/attempts/{id}/audio", List.of("put"));
         paths.put("/api/v1/dashboard/summary", List.of("get"));
         paths.put("/api/v1/admin/dashboard/summary", List.of("get"));
+        paths.put("/api/v1/billing/checkout-session", List.of("post"));
         paths.put("/api/v1/webhooks/billing", List.of("post"));
+        paths.put("/api/v1/webhooks/stripe", List.of("post"));
         paths.put("/ws/attempts", List.of("get"));
         paths.put("/api/v1/instance", List.of("get"));
         paths.put("/actuator/health", List.of("get"));

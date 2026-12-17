@@ -66,3 +66,15 @@ skillcheck:
   billing:
     # HMAC-SHA256 secret of the test-mode billing provider. Empty disables the endpoint with 503.
     webhook-secret: ${BILLING_WEBHOOK_SECRET:}
+    stripe:
+      # Test-mode secret key (sk_test_...). Empty disables checkout-session creation with 503.
+      secret-key: ${STRIPE_SECRET_KEY:}
+      # Signing secret of the Stripe webhook endpoint (whsec_...). Empty disables /webhooks/stripe with 503.
+      webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+      api-base: ${STRIPE_API_BASE:https://api.stripe.com}
+      # Approved HTTPS application URLs that Stripe redirects to after Checkout.
+      success-url: ${STRIPE_SUCCESS_URL:}
+      cancel-url: ${STRIPE_CANCEL_URL:}
+      # One-off test-mode price configured inline, so no dashboard Price ID is required.
+      amount-cents: ${STRIPE_AMOUNT_CENTS:990}
+      currency: ${STRIPE_CURRENCY:usd}
