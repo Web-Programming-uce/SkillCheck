@@ -100,10 +100,24 @@ jobs:
             *) echo "SECURITY_FAIL_ON must be HIGH or CRITICAL" >&2; exit 2 ;;
           esac
           case "$IMAGE" in
-            core|gateway) docker build -f "apps/api/$IMAGE/Dockerfile" -t "skillcheck-$IMAGE:ci" apps/api ;;
-            web) docker build -f apps/web/Dockerfile -t skillcheck-web:ci . ;;
+            core|gateway) build_args=(-f "apps/api/$IMAGE/Dockerfile" -t "skillcheck-$IMAGE:ci" apps/api) ;;
+            web) build_args=(-f apps/web/Dockerfile -t skillcheck-web:ci .) ;;
             *) exit 2 ;;
           esac
+          # Retry only temporary download failures; any other build error fails at once.
+          build_log="$RUNNER_TEMP/build-$IMAGE.log"
+          for attempt in 1 2 3; do
+            status=0
+            docker build "${build_args[@]}" > "$build_log" 2>&1 || status=$?
+            cat "$build_log"
+            if (( status == 0 )); then break; fi
+            if (( attempt == 3 )) || ! grep -Eiq 'status code: (429|502|503|504)|Too Many Requests|Service Unavailable|Bad Gateway|Gateway Timeout' "$build_log"; then
+              exit "$status"
+            fi
+            wait_seconds=$((attempt * 15))
+            echo "Temporary download failure (attempt $attempt). Retrying in $wait_seconds seconds."
+            sleep "$wait_seconds"
+          done
           docker save "skillcheck-$IMAGE:ci" -o "$RUNNER_TEMP/$IMAGE.tar"
           # Accepted risks with an expiry date live in docs/security/trivy-ignore.yaml.
           docker run --rm \
