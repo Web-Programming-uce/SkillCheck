@@ -166,7 +166,9 @@ def check_websocket(result: Result, web: str, origin: str, timeout: float) -> No
         sock = socket.create_connection(
             (parsed.hostname, parsed.port or (443 if secure else 80)), timeout=timeout)
         if secure:
-            sock = ssl.create_default_context().wrap_socket(sock, server_hostname=parsed.hostname)
+            tls_context = ssl.create_default_context()
+            tls_context.minimum_version = ssl.TLSVersion.TLSv1_2
+            sock = tls_context.wrap_socket(sock, server_hostname=parsed.hostname)
         with sock:
             sock.sendall(handshake.encode())
             status_line = sock.recv(4096).split(b"\r\n", 1)[0].decode(errors="replace")
