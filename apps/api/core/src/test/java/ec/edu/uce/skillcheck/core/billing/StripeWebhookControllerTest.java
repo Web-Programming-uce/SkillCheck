@@ -13,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ec.edu.uce.skillcheck.core.error.GlobalExceptionHandler;
-import ec.edu.uce.skillcheck.core.error.InvalidWebhookException;
 import ec.edu.uce.skillcheck.core.error.InvalidWebhookSignatureException;
 import ec.edu.uce.skillcheck.core.error.WebhookNotConfiguredException;
 import ec.edu.uce.skillcheck.core.security.JwtDecoderConfig;
@@ -51,6 +50,9 @@ class StripeWebhookControllerTest {
               "data": {
                 "object": {
                   "id": "cs_test_1",
+                  "mode": "payment",
+                  "status": "complete",
+                  "payment_status": "paid",
                   "object": "checkout.session",
                   "client_reference_id": "user-1",
                   "metadata": {"userId": "user-1"}
@@ -116,10 +118,7 @@ class StripeWebhookControllerTest {
     }
 
     @Test
-    void livemodeIsRejectedByTheService() throws Exception {
-        given(billingService.process(any(BillingEvent.class)))
-                .willThrow(new InvalidWebhookException("Live-mode billing events are not accepted."));
-
+    void livemodeIsRejectedBeforeBilling() throws Exception {
         mockMvc.perform(post("/api/v1/webhooks/stripe")
                         .header("Stripe-Signature", SIGNATURE)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -127,9 +126,17 @@ class StripeWebhookControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
 
-        ArgumentCaptor<BillingEvent> event = ArgumentCaptor.forClass(BillingEvent.class);
-        verify(billingService).process(event.capture());
-        assertThat(event.getValue().livemode()).isTrue();
+        verify(billingService, never()).process(any());
+    }
+
+    @Test
+    void unpaidCheckoutDoesNotReachBilling() throws Exception {
+        mockMvc.perform(post("/api/v1/webhooks/stripe")
+                        .header("Stripe-Signature", SIGNATURE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(BODY.replace("\"paid\"", "\"unpaid\"")))
+                .andExpect(status().isBadRequest());
+        verify(billingService, never()).process(any());
     }
 
     @Test

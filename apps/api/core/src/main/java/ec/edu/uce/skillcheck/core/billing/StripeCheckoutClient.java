@@ -1,9 +1,11 @@
 package ec.edu.uce.skillcheck.core.billing;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.JsonNode;
 import ec.edu.uce.skillcheck.core.error.BillingNotConfiguredException;
 import ec.edu.uce.skillcheck.core.error.BillingProviderException;
 import java.net.URI;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -26,6 +28,7 @@ import org.springframework.web.client.RestClientException;
 public class StripeCheckoutClient {
 
     static final String CHECKOUT_HOST = "checkout.stripe.com";
+    private static final Pattern TEST_SESSION_ID = Pattern.compile("cs_test_[A-Za-z0-9_]+");
 
     private final RestClient restClient;
     private final String secretKey;
@@ -51,7 +54,7 @@ public class StripeCheckoutClient {
     }
 
     public CheckoutSessionResponse create(String userId) {
-        if (isBlank(secretKey)) {
+        if (secretKey == null || !secretKey.startsWith("sk_test_") || secretKey.length() == "sk_test_".length()) {
             throw new BillingNotConfiguredException();
         }
         if (isBlank(userId)) {
@@ -84,13 +87,22 @@ public class StripeCheckoutClient {
             throw new BillingProviderException("Stripe Checkout session creation failed.", ex);
         }
 
-        if (session == null || isBlank(session.id()) || !isAllowedCheckoutUrl(session.url())) {
+        if (session == null || !isTestSessionId(session.id()) || !isExplicitTestMode(session.livemode())
+                || !isAllowedCheckoutUrl(session.url(), session.id())) {
             throw new BillingProviderException("Stripe returned an unexpected Checkout session.");
         }
         return new CheckoutSessionResponse(session.url(), session.id());
     }
 
-    private static boolean isAllowedCheckoutUrl(String value) {
+    static boolean isTestSessionId(String id) {
+        return id != null && TEST_SESSION_ID.matcher(id).matches();
+    }
+
+    static boolean isExplicitTestMode(JsonNode livemode) {
+        return livemode != null && livemode.isBoolean() && !livemode.booleanValue();
+    }
+
+    private static boolean isAllowedCheckoutUrl(String value, String sessionId) {
         if (isBlank(value)) {
             return false;
         }
@@ -101,8 +113,9 @@ public class StripeCheckoutClient {
                     && CHECKOUT_HOST.equalsIgnoreCase(uri.getHost())
                     && uri.getPort() == -1
                     && uri.getUserInfo() == null
-                    && path != null
-                    && (path.startsWith("/c/pay/") || path.startsWith("/pay/"));
+                    && (("/c/pay/" + sessionId).equals(path)
+                            || ("/g/pay/" + sessionId).equals(path)
+                            || ("/pay/" + sessionId).equals(path));
         } catch (IllegalArgumentException ex) {
             return false;
         }
@@ -127,6 +140,6 @@ public class StripeCheckoutClient {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record StripeSession(String id, String url) {
+    record StripeSession(String id, String url, JsonNode livemode) {
     }
 }

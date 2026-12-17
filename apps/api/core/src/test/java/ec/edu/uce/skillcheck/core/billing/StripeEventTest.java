@@ -1,8 +1,10 @@
 package ec.edu.uce.skillcheck.core.billing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import ec.edu.uce.skillcheck.core.error.InvalidWebhookException;
 import org.junit.jupiter.api.Test;
 
 class StripeEventTest {
@@ -10,7 +12,7 @@ class StripeEventTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    void resolvesTheLearnerFromMetadataFirst() throws Exception {
+    void resolvesTheLearnerFromMatchingIdentifiers() throws Exception {
         StripeEvent event = objectMapper.readValue("""
                 {
                   "id": "evt_1",
@@ -21,7 +23,10 @@ class StripeEventTest {
                     "object": {
                       "id": "cs_test_1",
                       "object": "checkout.session",
-                      "client_reference_id": "fallback-user",
+                      "mode": "payment",
+                      "status": "complete",
+                      "payment_status": "paid",
+                      "client_reference_id": "metadata-user",
                       "metadata": {"userId": "metadata-user"}
                     }
                   }
@@ -46,6 +51,9 @@ class StripeEventTest {
                   "data": {
                     "object": {
                       "id": "cs_test_2",
+                      "mode": "payment",
+                      "status": "complete",
+                      "payment_status": "paid",
                       "client_reference_id": "user-from-reference",
                       "metadata": {}
                     }
@@ -57,7 +65,7 @@ class StripeEventTest {
     }
 
     @Test
-    void omitsThePayloadWhenNoLearnerIdentifierIsPresent() throws Exception {
+    void rejectsIncompleteCheckout() throws Exception {
         StripeEvent event = objectMapper.readValue("""
                 {
                   "id": "evt_3",
@@ -67,13 +75,11 @@ class StripeEventTest {
                 }
                 """, StripeEvent.class);
 
-        BillingEvent billing = event.toBillingEvent();
-
-        assertThat(billing.data()).isNull();
+        assertThatThrownBy(event::toBillingEvent).isInstanceOf(InvalidWebhookException.class);
     }
 
     @Test
-    void keepsLivemodeForTheServiceRejection() throws Exception {
+    void rejectsLivemode() throws Exception {
         StripeEvent event = objectMapper.readValue("""
                 {
                   "id": "evt_live",
@@ -83,7 +89,19 @@ class StripeEventTest {
                 }
                 """, StripeEvent.class);
 
-        assertThat(event.toBillingEvent().livemode()).isTrue();
+        assertThatThrownBy(event::toBillingEvent).isInstanceOf(InvalidWebhookException.class);
+    }
+
+    @Test
+    void rejectsConflictingLearnerIdentifiers() throws Exception {
+        StripeEvent event = objectMapper.readValue("""
+                {"id":"evt_1","type":"checkout.session.completed","livemode":false,
+                 "data":{"object":{"id":"cs_test_1","mode":"payment","status":"complete",
+                                   "payment_status":"paid","client_reference_id":"other-user",
+                                   "metadata":{"userId":"user-1"}}}}
+                """, StripeEvent.class);
+
+        assertThatThrownBy(event::toBillingEvent).isInstanceOf(InvalidWebhookException.class);
     }
 
     @Test

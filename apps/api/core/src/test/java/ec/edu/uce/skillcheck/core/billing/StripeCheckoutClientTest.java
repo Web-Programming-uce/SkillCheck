@@ -14,6 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -52,7 +54,7 @@ class StripeCheckoutClientTest {
         server.expect(ExpectedCount.once(), requestMatcher)
                 .andExpect(method(HttpMethod.POST))
                 .andRespond(withSuccess(
-                        "{\"id\":\"cs_test_1\",\"url\":\"https://checkout.stripe.com/c/pay/cs_test_1\"}",
+                        "{\"livemode\":false,\"id\":\"cs_test_1\",\"url\":\"https://checkout.stripe.com/c/pay/cs_test_1\"}",
                         MediaType.APPLICATION_JSON));
 
         CheckoutSessionResponse response = client("sk_test_abc", SUCCESS_URL, CANCEL_URL).create("user-1");
@@ -72,17 +74,19 @@ class StripeCheckoutClientTest {
                 .containsEntry("line_items[0][price_data][product_data][name]", "SkillCheck Premium (test)");
     }
 
-    @Test
-    void acceptsTheShortPayPathVariant() {
+    @ParameterizedTest
+    @ValueSource(strings = {"/pay/", "/g/pay/"})
+    void acceptsHostedCheckoutPathVariants(String path) {
+        String url = "https://checkout.stripe.com" + path + "cs_test_2#provider-fragment";
         server.expect(ExpectedCount.once(), request -> { })
                 .andRespond(withSuccess(
-                        "{\"id\":\"cs_test_2\",\"url\":\"https://checkout.stripe.com/pay/cs_test_2\"}",
+                        "{\"livemode\":false,\"id\":\"cs_test_2\",\"url\":\"%s\"}".formatted(url),
                         MediaType.APPLICATION_JSON));
 
         CheckoutSessionResponse response = client("sk_test_abc", SUCCESS_URL, CANCEL_URL).create("user-1");
 
         server.verify();
-        assertThat(response.checkoutUrl()).isEqualTo("https://checkout.stripe.com/pay/cs_test_2");
+        assertThat(response.checkoutUrl()).isEqualTo(url);
     }
 
     @Test
@@ -103,15 +107,41 @@ class StripeCheckoutClientTest {
         server.verify();
     }
 
-    @Test
-    void unexpectedCheckoutHostIsRejected() {
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "https://checkout.stripe.com.evil.example/g/pay/cs_test_3",
+            "https://guest@checkout.stripe.com/g/pay/cs_test_3",
+            "http://checkout.stripe.com/g/pay/cs_test_3",
+            "https://checkout.stripe.com/g/pay/cs_test_other",
+            "https://checkout.stripe.com/g/pay/cs_test_3/extra"
+    })
+    void unexpectedCheckoutDestinationIsRejected(String url) {
         server.expect(ExpectedCount.once(), request -> { })
                 .andRespond(withSuccess(
-                        "{\"id\":\"cs_test_3\",\"url\":\"https://evil.example/c/pay/cs_test_3\"}",
+                        "{\"livemode\":false,\"id\":\"cs_test_3\",\"url\":\"%s\"}".formatted(url),
                         MediaType.APPLICATION_JSON));
 
         assertThatThrownBy(() -> client("sk_test_abc", SUCCESS_URL, CANCEL_URL).create("user-1"))
                 .isInstanceOf(BillingProviderException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "null", "true", "\"false\"", "0"})
+    void providerMustExplicitlyReturnBooleanFalse(String mode) {
+        String testMode = mode.isEmpty() ? "" : ",\"livemode\":" + mode;
+        String body = """
+                {"id":"cs_test_1","url":"https://checkout.stripe.com/pay/cs_test_1"%s}
+                """.formatted(testMode);
+        server.expect(request -> { }).andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> client("sk_test_abc", SUCCESS_URL, CANCEL_URL).create("user-1"))
+                .isInstanceOf(BillingProviderException.class);
+    }
+
+    @Test
+    void liveKeyIsRejectedBeforeContactingStripe() {
+        assertThatThrownBy(() -> client("sk_live_placeholder", SUCCESS_URL, CANCEL_URL).create("user-1"))
+                .isInstanceOf(BillingNotConfiguredException.class);
+        server.verify();
     }
 
     @Test

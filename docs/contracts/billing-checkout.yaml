@@ -20,7 +20,7 @@ info:
        subject, a one-off inline test price and the HTTPS return URLs from configuration, and
        returns `{checkoutUrl, sessionId}`.
     2. The client opens `checkoutUrl` (hosted Stripe Checkout, origin `https://checkout.stripe.com`,
-       path `/c/pay/cs_test_<id>` or `/pay/cs_test_<id>`). Card data never reaches SkillCheck.
+       path `/c/pay/cs_test_<id>`, `/g/pay/cs_test_<id>` or `/pay/cs_test_<id>`). Card data never reaches SkillCheck.
     3. Stripe redirects back to the configured success URL (`<app>/#/premium`) or cancel URL
        (`<app>/#/premium?checkout=cancelled`). The return URL is a navigation hint only and never
        grants entitlement.
@@ -59,8 +59,9 @@ paths:
         `POST https://api.stripe.com/v1/checkout/sessions` with `mode=payment`,
         `client_reference_id=<sub>`, `metadata[userId]=<sub>`, a one-off inline test price
         (`amount-cents` / `currency` configuration) and the configured HTTPS success and cancel
-        URLs. The hosted Stripe URL must use `https://checkout.stripe.com` with a `/c/pay/...` or
-        `/pay/...` path; any other URL is rejected.
+        URLs. The provider must return explicit boolean `livemode: false` and a test session ID.
+        The hosted URL must use `https://checkout.stripe.com` with a `/c/pay/`, `/g/pay/` or
+        `/pay/` path followed by the exact session ID returned by Stripe.
       operationId: createCheckoutSession
       security:
         - bearerAuth: []
@@ -96,12 +97,12 @@ paths:
         Public route authenticated by the Stripe signature, not by a bearer token. Stripe sends
         `Stripe-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC-SHA256(STRIPE_WEBHOOK_SECRET,
         t + "." + rawBody)`; timestamps outside 300 seconds and mismatched digests return `400`.
-        `checkout.session.completed` upgrades the learner to `DEMO_PREMIUM`; the learner is
-        resolved from `data.object.metadata.userId`, falling back to
-        `data.object.client_reference_id`. A completed checkout without either identifier is
-        rejected with `400`. Event identifiers are recorded in `processed_events`; the same id
-        sent twice returns `duplicate` and does not upgrade twice. `livemode: true` is rejected
-        with `400`. Other event types return `ignored`.
+        A signed `checkout.session.completed` grants `DEMO_PREMIUM` for a test session with
+        `mode: payment`, `status: complete` and `payment_status: paid`. The learner comes
+        from `data.object.metadata.userId` or `data.object.client_reference_id`. When both are
+        present, they must match. Ineligible sessions and events without explicit boolean
+        `livemode: false` return `400`. A retry with the same event ID returns `duplicate`.
+        Other test event types return `ignored`.
       operationId: receiveStripeWebhook
       parameters:
         - name: Stripe-Signature
@@ -192,7 +193,7 @@ components:
           type: string
           format: uri
           description: >-
-            HTTPS URL on checkout.stripe.com (`/c/pay/cs_test_<id>` or `/pay/cs_test_<id>`).
+            HTTPS URL on checkout.stripe.com (`/c/pay/`, `/g/pay/` or `/pay/`, followed by the returned test session ID).
           example: https://checkout.stripe.com/c/pay/cs_test_example
         sessionId:
           type: string
@@ -252,6 +253,15 @@ components:
                 id:
                   type: string
                   example: cs_test_example
+                mode:
+                  type: string
+                  example: payment
+                status:
+                  type: string
+                  example: complete
+                payment_status:
+                  type: string
+                  example: paid
                 client_reference_id:
                   type: string
                   description: Fallback learner identifier.

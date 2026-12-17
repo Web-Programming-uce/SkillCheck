@@ -52,6 +52,9 @@ public class StripeWebhookController {
             throw new InvalidWebhookException("The webhook payload is not valid.");
         }
 
+        if (event == null) {
+            throw new InvalidWebhookException("The webhook payload is not valid.");
+        }
         return ResponseEntity.ok(new WebhookResult(billingService.process(event.toBillingEvent())));
     }
 }
