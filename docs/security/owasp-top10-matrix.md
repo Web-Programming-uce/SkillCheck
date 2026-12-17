@@ -86,10 +86,19 @@ docker run --rm \
 mkdir -p security-results
 mvn -B -f apps/api/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json
 cp apps/api/target/bom.json security-results/maven.cdx.json
+mvn -B -f apps/comm-lab/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json
+cp apps/comm-lab/target/bom.json security-results/comm-lab.cdx.json
 docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/pnpm-lock.yaml \
   -o cyclonedx-json > security-results/pnpm.cdx.json
+docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/apps/desktop/src-tauri/Cargo.lock \
+  -o cyclonedx-json > security-results/cargo-desktop.cdx.json
+docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/packages/audio-wasm/Cargo.lock \
+  -o cyclonedx-json > security-results/cargo-audio-wasm.cdx.json
 jq -e 'any(.components[]; .name == "react")' security-results/pnpm.cdx.json >/dev/null
 jq -e 'any(.components[]; .name == "spring-core")' security-results/maven.cdx.json >/dev/null
+jq -e 'any(.components[]; .name == "graphql-java")' security-results/comm-lab.cdx.json >/dev/null
+jq -e 'any(.components[]; .name == "tauri")' security-results/cargo-desktop.cdx.json >/dev/null
+jq -e 'any(.components[]; .name == "wasm-bindgen")' security-results/cargo-audio-wasm.cdx.json >/dev/null
 ```
 
 Record findings in the [dependency review register](dependency-review.md).

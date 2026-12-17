@@ -137,29 +137,42 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-          cache-dependency-path: apps/api/**/pom.xml
+          cache-dependency-path: |
+            apps/api/**/pom.xml
+            apps/comm-lab/**/pom.xml
       - name: Generate CycloneDX inventories
         run: |
           mkdir -p security-results
-          status=0
-          for attempt in 1 2 3; do
-            mvn -B -ntp -f apps/api/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json \
-              > security-results/maven-bom.log 2>&1 || status=$?
-            cat security-results/maven-bom.log
-            if (( status == 0)); then break; fi
-            if (( attempt == 3 )) || ! grep -Eiq 'status code: (429|502|503|504)|Too Many Requests|Service Unavailable|Bad Gateway|Gateway Timeout' security-results/maven-bom.log; then
-              exit "$status"
-            fi
-            wait_seconds=$((attempt * 15))
-            echo "Temporary Maven repository failure (attempt $attempt). Retrying in $wait_seconds seconds."
-            sleep "$wait_seconds"
+          maven_bom() {
             status=0
-          done
-          cp apps/api/target/bom.json security-results/maven.cdx.json
+            for attempt in 1 2 3; do
+              mvn -B -ntp -f "$1/pom.xml" org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json \
+                > "security-results/$2-bom.log" 2>&1 || status=$?
+              cat "security-results/$2-bom.log"
+              if (( status == 0)); then break; fi
+              if (( attempt == 3 )) || ! grep -Eiq 'status code: (429|502|503|504)|Too Many Requests|Service Unavailable|Bad Gateway|Gateway Timeout' "security-results/$2-bom.log"; then
+                exit "$status"
+              fi
+              wait_seconds=$((attempt * 15))
+              echo "Temporary Maven repository failure (attempt $attempt). Retrying in $wait_seconds seconds."
+              sleep "$wait_seconds"
+              status=0
+            done
+            cp "$1/target/bom.json" "security-results/$2.cdx.json"
+          }
+          maven_bom apps/api maven
+          maven_bom apps/comm-lab comm-lab
           docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/pnpm-lock.yaml \
             -o cyclonedx-json > security-results/pnpm.cdx.json
+          docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/apps/desktop/src-tauri/Cargo.lock \
+            -o cyclonedx-json > security-results/cargo-desktop.cdx.json
+          docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/packages/audio-wasm/Cargo.lock \
+            -o cyclonedx-json > security-results/cargo-audio-wasm.cdx.json
           jq -e 'any(.components[]; .name == "react")' security-results/pnpm.cdx.json >/dev/null
           jq -e 'any(.components[]; .name == "spring-core")' security-results/maven.cdx.json >/dev/null
+          jq -e 'any(.components[]; .name == "graphql-java")' security-results/comm-lab.cdx.json >/dev/null
+          jq -e 'any(.components[]; .name == "tauri")' security-results/cargo-desktop.cdx.json >/dev/null
+          jq -e 'any(.components[]; .name == "wasm-bindgen")' security-results/cargo-audio-wasm.cdx.json >/dev/null
       - uses: actions/upload-artifact@v4
         with:
           name: cyclone-dx
