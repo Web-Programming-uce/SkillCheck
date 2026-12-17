@@ -18,6 +18,8 @@ docker compose -p skillcheck-dev start     # development stack back, data preser
 
 The guard test needs no stack: `node --test tests/security/target-guard.test.mjs`.
 
+`.github/workflows/security-tests.yml` runs the same commands on pull requests to `develop` and on demand, and uploads the output as an artifact.
+
 Keep `--test-concurrency=1`. The gateway limits requests per client, so files running in parallel would exhaust the limit for each other.
 
 ## What `stack.mjs` starts
@@ -47,4 +49,8 @@ Compose project `skillcheck-security`, with its own images and volumes, on ports
 
 CSRF has no case: the API is stateless and accepts bearer tokens only.
 
-A failing case means the application does not show the secure behaviour. Record it as an incident; do not relax the assertion.
+## Open incidents
+
+A failing case means the application does not show the secure behaviour. Record it as an incident and keep the assertion.
+
+A case with a recorded incident carries `{ todo: "SK-501-0X: ..." }`. It still runs and still expects the secure behaviour, but its failure is reported as TODO and does not fail the workflow. **When the incident is fixed, remove the `todo` from its test** so a regression fails again. The register is in the [SK-501 evidence](../../docs/sprint-4/evidence/SK-501.md). Never add a `todo` without an incident ID.
