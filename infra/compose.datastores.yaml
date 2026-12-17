@@ -110,13 +110,38 @@ services:
       qdrant:
         condition: service_healthy
 
-  # Merged with compose.yaml. Values take effect when WP-105 adds the Redis rate
-  # limiter; until then the gateway ignores them. The gateway joins only "cache",
-  # so it can reach Redis but not PostgreSQL, MongoDB or Qdrant.
+  # Merged with compose.yaml (WP-143). Core caches the public challenge catalog in Redis.
+  # Cache failures fail open and the Redis health indicator is disabled in Core, so stopping
+  # Redis does not mark either replica DOWN.
+  core-a:
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in infra/.env}
+      CATALOG_CACHE_ENABLED: "true"
+      CATALOG_CACHE_TTL: ${CATALOG_CACHE_TTL:-5m}
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  core-b:
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in infra/.env}
+      CATALOG_CACHE_ENABLED: "true"
+      CATALOG_CACHE_TTL: ${CATALOG_CACHE_TTL:-5m}
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # Merged with compose.yaml. The gateway joins only "cache", so it can reach Redis but not
+  # PostgreSQL, MongoDB or Qdrant. Load benchmarks can disable the limiter with
+  # SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED=false so 429s do not distort cache measurements.
   gateway:
     networks: [cache]
     environment:
-      SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED: "true"
+      SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED: ${SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED:-true}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: "6379"
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in infra/.env}

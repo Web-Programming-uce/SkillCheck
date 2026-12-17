@@ -6,7 +6,17 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const gatewayUrl = "http://127.0.0.1:8081";
 const webUrl = "http://127.0.0.1:8080";
-const composeArgs = ["-p", "skillcheck-dev", "-f", "infra/compose.yaml"];
+const extraComposeFiles = (process.env.SKILLCHECK_COMPOSE_FILES ?? "")
+  .split(",")
+  .map((value) => value.trim())
+  .filter(Boolean);
+const composeArgs = [
+  "-p",
+  "skillcheck-dev",
+  "-f",
+  "infra/compose.yaml",
+  ...extraComposeFiles.flatMap((file) => ["-f", file]),
+];
 const composeEnv = {
   ...process.env,
   DEV_BIND_ADDRESS: "127.0.0.1",

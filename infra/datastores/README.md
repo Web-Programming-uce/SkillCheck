@@ -9,7 +9,7 @@
 | Category | Store | Image | Status in this repository |
 | --- | --- | --- | --- |
 | Relational | PostgreSQL | `postgres:16-alpine` (`compose.yaml`) | Used by Core |
-| Cache | Redis | `redis:7.4.12-alpine` | Provisioned; no application code uses it yet |
+| Cache | Redis | `redis:7.4.12-alpine` | Used by the gateway rate limiter (WP-105) and the Core catalog cache (WP-143) |
 | Document | MongoDB | `mongo:7.0.50` | Provisioned with validated collections; no application code uses it yet |
 | Vector | Qdrant | `qdrant/qdrant:v1.20.3` | Provisioned with `knowledge_v1`; no application code uses it yet |
 
@@ -72,7 +72,8 @@ Combine with the identity overlay by adding `-f infra/compose.identity.yaml`. Th
 
 | Variable | Purpose |
 | --- | --- |
-| `REDIS_PASSWORD` | Redis `requirepass`; also given to the gateway as `SPRING_DATA_REDIS_PASSWORD` |
+| `REDIS_PASSWORD` | Redis `requirepass`; also given to Core as `REDIS_PASSWORD` and to the gateway as `SPRING_DATA_REDIS_PASSWORD` |
+| `CATALOG_CACHE_TTL` | Optional TTL for Core catalog cache entries (default `5m`) |
 | `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD` | MongoDB root user (initialisation/administration only) |
 | `MONGO_APP_USERNAME`, `MONGO_APP_PASSWORD` | Application user, `readWrite` on `skillcheck_docs` only |
 | `QDRANT_API_KEY` | Qdrant `api-key` header (all endpoints except health probes) |
@@ -108,14 +109,15 @@ Every secret uses `${VAR:?}` with no default, so Compose stops with a clear erro
 
 Options: `--compose-file` (repeatable) and `--env-file`. Secrets are read from the environment and never printed. Exit code `0` only when every check passes.
 
-## Gateway values (take effect with WP-105)
+## Gateway and Core values
 
-The overlay gives the gateway `SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED=true`, `SPRING_DATA_REDIS_HOST=redis`, `SPRING_DATA_REDIS_PORT=6379`, `SPRING_DATA_REDIS_PASSWORD`, the `cache` network and a dependency on a healthy Redis. The current gateway has no Redis client or rate limiter, so it ignores these values and behaves as before. They take effect when WP-105 adds the Redis rate limiter.
+The overlay gives the gateway `SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED=true` (set it to `false` to disable the limiter for benchmarks), `SPRING_DATA_REDIS_HOST=redis`, `SPRING_DATA_REDIS_PORT=6379`, `SPRING_DATA_REDIS_PASSWORD`, the `cache` network and a dependency on a healthy Redis. The gateway joins only `cache`, so it can reach Redis but not PostgreSQL, MongoDB or Qdrant.
+
+The overlay also gives both Core replicas `REDIS_HOST=redis`, `REDIS_PORT=6379`, `REDIS_PASSWORD`, `CATALOG_CACHE_ENABLED=true` and `CATALOG_CACHE_TTL` (default `5m`), and makes them wait for a healthy Redis. Core caches the public catalog reads (`GET /api/v1/challenges`, `/search` and `/{id}`) with typed JSON values and a TTL; admin writes evict all catalog caches. Redis errors fail open through `LoggingCacheErrorHandler` and the Redis health indicator is disabled in Core (`management.health.redis.enabled=false`), so stopping Redis leaves `/actuator/health` `UP` and the catalog endpoints returning `200` from PostgreSQL. See `apps/api/core/README.md` for the cache details.
 
 ## Known limitations
 
 - DEV only: single instances, no TLS, no backups, synthetic credentials.
-- No Core code uses Redis, MongoDB or Qdrant yet. Core can reach them on `data`, but connection settings for Core are not added here (owned by the Core module).
-- The rate limiter needs WP-105; today the gateway ignores the Redis settings.
+- Core uses Redis only for the challenge catalog cache; MongoDB and Qdrant are still unwired in Core, and Redis WebSocket coordination is pending.
 - Retention/deletion jobs (cascade MongoDB → Qdrant → storage) are pending in Core. The MongoDB TTL index is only a backstop.
 - `smoke_datastores.py` has no unit tests yet (`python -m unittest discover -s tests/smoke` runs only the existing gateway tests).

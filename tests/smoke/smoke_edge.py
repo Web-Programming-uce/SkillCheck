@@ -24,6 +24,7 @@ import http.client
 import os
 import select
 import socket
+import ssl
 import sys
 import urllib.parse
 import uuid
@@ -122,7 +123,12 @@ def check_upload_limit(result: Result, web: str, timeout: float) -> None:
         conn.putheader("Content-Length", str(UPLOAD_BYTES))
         conn.endheaders()
         # Nginx answers 413 from Content-Length alone; stream the body only if it waits for it.
-        readable, _, _ = select.select([conn.sock], [], [], 3)
+        # Over TLS, session tickets make the socket readable and a proxy may wait for body bytes:
+        # send one chunk, then read the response.
+        secure = isinstance(conn.sock, ssl.SSLSocket)
+        if secure:
+            conn.send(CHUNK)
+        readable = secure or select.select([conn.sock], [], [], 3)[0]
         if not readable:
             sent = 0
             try:
@@ -156,7 +162,12 @@ def check_websocket(result: Result, web: str, origin: str, timeout: float) -> No
         f"Origin: {origin}\r\n\r\n"
     )
     try:
-        with socket.create_connection((parsed.hostname, parsed.port or 80), timeout=timeout) as sock:
+        secure = parsed.scheme == "https"
+        sock = socket.create_connection(
+            (parsed.hostname, parsed.port or (443 if secure else 80)), timeout=timeout)
+        if secure:
+            sock = ssl.create_default_context().wrap_socket(sock, server_hostname=parsed.hostname)
+        with sock:
             sock.sendall(handshake.encode())
             status_line = sock.recv(4096).split(b"\r\n", 1)[0].decode(errors="replace")
     except OSError as exc:
