@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-17",
+  "source": "886c1819f68108c5bde1d165495867ac52d61659",
+  "environment": "Windows, JDK 21, Node 24, synthetic browser fixtures, E2E_MOCK_PORT=15173",
+  "commands": [
+    "apps/api/mvnw.cmd -B -ntp -f <ASCII checkout>/apps/comm-lab/pom.xml verify",
+    "pnpm -r --filter '!@skillcheck/desktop' --if-present run check",
+    "pnpm --filter @skillcheck/tests e2e --workers=2"
+  ],
+  "labPassed": {
+    "lab.graphql.CatalogTest": [
+      "boundaries",
+      "lookup"
+    ],
+    "lab.grpc.EvaluationTest": [
+      "parity(double, double, double, int, String)[1]",
+      "parity(double, double, double, int, String)[2]",
+      "parity(double, double, double, int, String)[3]",
+      "parity(double, double, double, int, String)[4]",
+      "parity(double, double, double, int, String)[5]",
+      "tcp"
+    ],
+    "lab.soap.RankTest": [
+      "valid(int, String)[1]",
+      "valid(int, String)[2]",
+      "valid(int, String)[3]",
+      "valid(int, String)[4]",
+      "valid(int, String)[5]",
+      "valid(int, String)[6]",
+      "invalid(int)[1]",
+      "invalid(int)[2]"
+    ]
+  },
+  "labFailures": 0,
+  "labErrors": 0,
+  "labSkipped": 0,
+  "vitestPassed": {
+    "packages/shared": 31,
+    "packages/ui": 62,
+    "apps/ui-labs": 3,
+    "apps/web": 323
+  },
+  "playwrightPassed": [
+    "[chromium] › e2e\\specs\\auth-roles.spec.ts:3:1 › USER cannot enter challenge administration (860ms)",
+    "[chromium] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on / (1.3s)",
+    "[chromium] › e2e\\specs\\catalog.spec.ts:3:1 › catalog lists three accessible challenges and fits the viewport (692ms)",
+    "[chromium] › e2e\\specs\\catalog.spec.ts:13:1 › keyboard skip link reveals its focus indicator and moves focus to main (671ms)",
+    "[chromium] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /login (1.1s)",
+    "[chromium] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /historial (1.1s)",
+    "[chromium] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /panel (1.0s)",
+    "[chromium] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on / (1.0s)",
+    "[chromium] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /login (1.0s)",
+    "[chromium] › e2e\\specs\\catalog.spec.ts:25:1 › catalog recovers after a 503 (4.5s)",
+    "[chromium] › e2e\\specs\\history.spec.ts:3:1 › history requests the next page (845ms)",
+    "[chromium] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /historial (1.3s)",
+    "[chromium] › e2e\\specs\\monitoring.spec.ts:4:1 › monitoring failure leaves sign-in, navigation and recording available (1.0s)",
+    "[chromium] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /panel (1.3s)",
+    "[chromium] › e2e\\specs\\premium.spec.ts:36:1 › guards Premium and opens it from the authenticated profile (811ms)",
+    "[chromium] › e2e\\specs\\recording.spec.ts:9:1 › consent gates microphone access and denial is explained (795ms)",
+    "[chromium] › e2e\\specs\\premium.spec.ts:46:1 › renders Premium in both themes with no accessibility violations or horizontal overflow (1.5s)",
+    "[chromium] › e2e\\specs\\recording.spec.ts:20:1 › retries audio for the same attempt (4.6s)",
+    "[chromium] › e2e\\specs\\results.spec.ts:3:1 › review required offers another recording (663ms)",
+    "[chromium] › e2e\\specs\\premium.spec.ts:60:1 › survives web navigation and reauthentication and confirms only the API plan (5.2s)",
+    "[chromium] › e2e\\specs\\premium.spec.ts:96:1 › handles an unavailable endpoint and blocks an unexpected checkout destination (919ms)",
+    "[mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on / (1.2s)",
+    "[mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /login (991ms)",
+    "[mobile-chrome] › e2e\\specs\\auth-roles.spec.ts:3:1 › USER cannot enter challenge administration (806ms)",
+    "[mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /historial (1.3s)",
+    "[mobile-chrome] › e2e\\specs\\catalog.spec.ts:3:1 › catalog lists three accessible challenges and fits the viewport (695ms)",
+    "[mobile-chrome] › e2e\\specs\\catalog.spec.ts:13:1 › keyboard skip link reveals its focus indicator and moves focus to main (697ms)",
+    "[mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › light accessibility on /panel (1.2s)",
+    "[mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on / (1.0s)",
+    "[mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /login (922ms)",
+    "[mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /historial (1.1s)",
+    "[mobile-chrome] › e2e\\specs\\catalog.spec.ts:25:1 › catalog recovers after a 503 (4.5s)",
+    "[mobile-chrome] › e2e\\specs\\a11y.spec.ts:6:5 › dark accessibility on /panel (1.0s)",
+    "[mobile-chrome] › e2e\\specs\\history.spec.ts:3:1 › history requests the next page (750ms)",
+    "[mobile-chrome] › e2e\\specs\\monitoring.spec.ts:4:1 › monitoring failure leaves sign-in, navigation and recording available (910ms)",
+    "[mobile-chrome] › e2e\\specs\\premium.spec.ts:36:1 › guards Premium and opens it from the authenticated profile (805ms)",
+    "[mobile-chrome] › e2e\\specs\\recording.spec.ts:9:1 › consent gates microphone access and denial is explained (817ms)",
+    "[mobile-chrome] › e2e\\specs\\premium.spec.ts:46:1 › renders Premium in both themes with no accessibility violations or horizontal overflow (1.6s)",
+    "[mobile-chrome] › e2e\\specs\\recording.spec.ts:20:1 › retries audio for the same attempt (4.6s)",
+    "[mobile-chrome] › e2e\\specs\\results.spec.ts:3:1 › review required offers another recording (642ms)",
+    "[mobile-chrome] › e2e\\specs\\premium.spec.ts:60:1 › survives web navigation and reauthentication and confirms only the API plan (4.3s)",
+    "[mobile-chrome] › e2e\\specs\\premium.spec.ts:96:1 › handles an unavailable endpoint and blocks an unexpected checkout destination (892ms)"
+  ],
+  "limitations": [
+    "Cargo unavailable for desktop",
+    "protoc failed to resolve a non-ASCII path. An unchanged git archive under an ASCII directory passed.",
+    "Narrator lost foreground focus during WB-2 sampling."
+  ]
+}

@@ -1,5 +1,17 @@
 # Sprint 4 test report · WP-150 / WP-217
 
+## Communication lab and integration · 17 December 2026
+
+At `886c181`, [local Surefire cases, Vitest counts and Playwright output](local-2026-12-17.json) record 2 GraphQL, 6 gRPC and 8 SOAP passes with no errors or skips. All 42 browser cases and 419 Vitest cases passed again. Desktop remains outside this local run because Cargo was unavailable. Do not sum repeat runs.
+
+The [communication workflow](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/actions/runs/49955275758), [browser tests](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/actions/runs/49955275719) and [CI](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/actions/runs/49955276136) succeeded at PR #66 head `73915e8`. The counts above come from the local run on the merge.
+
+## Integration check · 16 December 2026
+
+At `41e2894`, [local results and commands](local-2026-12-16.json) show 42 of 42 Playwright cases passing across Chromium and emulated mobile, including Premium and monitoring. Vitest passed 323 web, 62 UI, 31 shared and 3 UI lab tests. The workspace check stopped at missing Cargo. The filtered check excluded desktop. The [rendering lab](../sprint-4/evidence/SK-506.md) ran independently with the API up and down. Keep these samples separate from the PR artifacts below.
+
+## Coverage baseline
+
 15 December 2026 · Source `2361aba` with the WP-149 coverage configuration (`aafe02b`). Windows, Java 21, Node 24, pnpm 12.25.1. The [local extract](local-2026-12-15.json) contains per-suite counts from Surefire and Vitest JUnit XML and the Playwright case list. No hosted result has been attributed to this run.
 
 | Layer and sample cases | Local evidence | GitHub Actions evidence |
@@ -74,7 +86,9 @@ Severity reflects impact on this test run. Only close product defects with a cor
 | ENV-03 · 2026-12-14 | Low | Vite proxy logged ECONNREFUSED on challenges | No service listening at 127.0.0.1:8081 during mock run | Open. Check mock isolation. | Repeat catalog navigation with proxy logs and compare integration run |
 | [SK-408-01](../sprint-4/evidence/SK-408.md#findings-and-handoff) · 2026-12-14 | Medium | Gateway timeout in restricted Windows run | RateLimitDisabledTest exceeded five seconds in sandbox. Exact environment cause unconfirmed. | Environment-specific, no application correction claimed. | Same test passed on host and in the new Maven run. |
 | [SK-408-02](../sprint-4/evidence/SK-408.md#native-acceptance-before-and-after) · 2026-12-15 | High | Android authenticated flows blocked | DEV APK has OAuth disabled. Reachable HTTPS configuration pending. | Open under WP-146 and WP-156. | Repeat browser return, consent, upload, result and history on device. |
-| [DEV-404-01](local-2026-12-15.json) · SK-404 · 2026-12-15 | Medium | Distinct attempts have identical link names | [HistoryPage](../../apps/web/src/features/attempts/HistoryPage.tsx) formats only challenge, date and state. | Open under WP-152. Request a time or ordinal from the web owner. | Compare accessible names for same-day attempts and retest all readers. |
-| [SK-501-E1](https://uce-group-webprogramming.atlassian.net/browse/WP-144) · 2026-12-15 | Evidence blocker | No suite result available in the inspected revision | WP-144 branch at `37e991a` and no SK-501 report on `2361aba`. | Open. No security failure inferred. | Collect owner CI run, case, observed behavior and any regression SHA. |
+| [DEV-404-01](local-2026-12-15.json) · SK-404 · 2026-12-15 | Medium | Distinct attempts have identical link names | [HistoryPage](../../apps/web/src/features/attempts/HistoryPage.tsx) formats only challenge, date and state. | Open under WP-152. Request a time or ordinal from the web owner. | [Narrator confirmed duplicate names](local-2026-12-16.json) on 16 December. Retest same-minute attempts with each reader. |
+| [DEV-404-02](local-2026-12-16.json) · SK-404 · 2026-12-16 | Medium, provisional | Narrator target phrase absent from sampled audio | Undetermined after tab switch. Status text was visible. | Open under WP-152. | [17 December repeat](local-2026-12-17.json) stayed on the recording route but lost OS focus. Repeat with continuous focus. |
+| [LAB-01](local-2026-12-17.json) · 2026-12-17 | Medium, environment | gRPC generation failed on Windows | protoc replaced an accented path character with a question mark and failed to find the proto directory. | Workaround only. No source change. | Rebuild the identical archive in an ASCII path. All 16 passed. Retest the original path after a toolchain fix. |
+| [SK-501-E1](https://uce-group-webprogramming.atlassian.net/browse/WP-144) · 2026-12-15 | Evidence blocker | No suite result available in the inspected revision | No SK-501 evidence file in `886c181`. | Open. No security failure inferred. | Collect owner CI run, case, observed behavior and any regression SHA. |
 
 The SK-501 entry tracks missing evidence only. Add confirmed findings separately. For every closed defect include the correction commit and a linked passing regression.
