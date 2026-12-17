@@ -13,4 +13,4 @@ BASE_URL defaults to http://127.0.0.1:8081 (origin only). Search reports SKIPPED
 
 For attempts, enable the [DEV identity overlay](../../infra/keycloak/README.md) for both core replicas and start Keycloak. Export LOAD_USER and LOAD_PASSWORD from the disposable realm, or set TOKEN to a current synthetic USER access token. KEYCLOAK_PORT defaults to 8180. The code obtains a fresh token via authorization code with PKCE before measuring the attempt. ATTEMPT_P95_MS defaults to 30000. The manual workflow configures the overlay, imports the repository's synthetic learner, waits for readiness, runs k6 and removes the runner's containers and volumes. Keep tokens out of logs and artifacts.
 
-[Latest local load measurements](../../docs/workflow/LOAD_TEST_REPORT.md)
+The workflow also applies `infra/compose.datastores.yaml` so Core uses its Redis catalog cache, disables the gateway rate limiter for the benchmark, and stops Redis after `catalog-read` to assert both replicas stay healthy (`{"status":"UP"}`) and the catalog and search endpoints still return 200. [Latest local load measurements](../../docs/workflow/LOAD_TEST_REPORT.md)

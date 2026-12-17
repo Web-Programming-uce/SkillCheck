@@ -1,11 +1,14 @@
 package ec.edu.uce.skillcheck.core.challenge;
 
+import ec.edu.uce.skillcheck.core.cache.CatalogCaches;
 import ec.edu.uce.skillcheck.core.common.PageResponse;
 import ec.edu.uce.skillcheck.core.error.ChallengeNotFoundException;
 import ec.edu.uce.skillcheck.core.error.DuplicateChallengeException;
 import ec.edu.uce.skillcheck.core.error.InvalidRequestException;
 import java.util.List;
 import java.util.Map;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -31,6 +34,7 @@ public class ChallengeService {
     /**
      * Legacy catalog: only active Spanish challenges, preserving the smoke-test expectation of 3 rows.
      */
+    @Cacheable(cacheNames = CatalogCaches.CATALOG, keyGenerator = "catalogCacheKeyGenerator")
     @Transactional(readOnly = true)
     public List<ChallengeResponse> listChallenges() {
         return challengeRepository.findAllByActiveTrueAndLanguageOrderByIdAsc("ES").stream()
@@ -38,6 +42,7 @@ public class ChallengeService {
                 .toList();
     }
 
+    @Cacheable(cacheNames = CatalogCaches.SEARCH, keyGenerator = "catalogCacheKeyGenerator")
     @Transactional(readOnly = true)
     public PageResponse<ChallengeResponse> search(
             String q,
@@ -60,11 +65,15 @@ public class ChallengeService {
         return PageResponse.from(result, ChallengeResponse::from);
     }
 
+    @Cacheable(cacheNames = CatalogCaches.DETAIL, keyGenerator = "catalogCacheKeyGenerator")
     @Transactional(readOnly = true)
     public ChallengeResponse get(String id) {
         return ChallengeResponse.from(findActive(id));
     }
 
+    @CacheEvict(
+            cacheNames = {CatalogCaches.CATALOG, CatalogCaches.SEARCH, CatalogCaches.DETAIL},
+            allEntries = true)
     @Transactional
     public ChallengeResponse create(ChallengeRequest request) {
         if (request.id() == null || request.id().isBlank()) {
@@ -88,6 +97,9 @@ public class ChallengeService {
         return ChallengeResponse.from(challenge);
     }
 
+    @CacheEvict(
+            cacheNames = {CatalogCaches.CATALOG, CatalogCaches.SEARCH, CatalogCaches.DETAIL},
+            allEntries = true)
     @Transactional
     public ChallengeResponse update(String id, ChallengeRequest request) {
         Challenge challenge = findActive(id);
@@ -104,6 +116,9 @@ public class ChallengeService {
     /**
      * Logical delete: the challenge is hidden from the catalog but attempts keep their reference.
      */
+    @CacheEvict(
+            cacheNames = {CatalogCaches.CATALOG, CatalogCaches.SEARCH, CatalogCaches.DETAIL},
+            allEntries = true)
     @Transactional
     public void delete(String id) {
         Challenge challenge = findActive(id);

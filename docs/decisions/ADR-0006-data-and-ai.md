@@ -18,7 +18,7 @@ R11 requires at least four databases, one cache and one document store. R19, R21
    | Store | Holds | State |
    | --- | --- | --- |
    | PostgreSQL | Users, preferences, entitlements, challenges, attempts, scores, processed webhook events | `IMPLEMENTADO` (local); Supabase `PLANIFICADO` |
-   | Redis | Gateway rate-limit counters today; catalog cache and WebSocket coordination later | `IMPLEMENTADO` (DEV overlay, gateway only) |
+   | Redis | Gateway rate-limit counters and Core catalog cache today; WebSocket coordination later | `IMPLEMENTADO` (DEV overlay: gateway and Core catalog cache) |
    | MongoDB | Extracted document text, chunk metadata, prompt/feedback versions, ingestion manifests | `IMPLEMENTADO` container; Core usage `PLANIFICADO` |
    | Qdrant | Versioned embeddings of approved global and user-private knowledge | `IMPLEMENTADO` container; Core usage `PLANIFICADO` |
 
