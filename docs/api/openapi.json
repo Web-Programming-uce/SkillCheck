@@ -17,7 +17,7 @@
     { "name": "Evaluation", "description": "30/40/30 scoring and ranks." },
     { "name": "Current user", "description": "Profile and preferences." },
     { "name": "Dashboard", "description": "Personal and administrative aggregates." },
-    { "name": "Billing", "description": "Signed test-mode billing webhook." },
+    { "name": "Billing", "description": "Stripe test-mode Checkout session and signed billing webhooks." },
     { "name": "Realtime", "description": "Attempt status WebSocket channel." },
     { "name": "Operations", "description": "Replica identity and health." }
   ],
@@ -353,6 +353,26 @@
         }
       }
     },
+    "/api/v1/billing/checkout-session": {
+      "post": {
+        "tags": ["Billing"],
+        "summary": "Create a Stripe test-mode Checkout session",
+        "description": "Requires a bearer token. The backend sends no request body; the learner identifier comes from the JWT subject. The session is created in Stripe test mode with `client_reference_id` and `metadata[userId]` set to that subject, HTTPS return URLs from configuration and a one-off inline test price. Entitlement changes only after the signed `checkout.session.completed` webhook arrives; `GET /api/v1/me` is the only source of truth for `DEMO_PREMIUM`.",
+        "operationId": "createCheckoutSession",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Test-mode Checkout session.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/CheckoutSessionResponse" } }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "502": { "description": "Stripe rejected or failed the Checkout session request." },
+          "503": { "description": "Stripe test credentials or HTTPS return URLs are not configured." }
+        }
+      }
+    },
     "/api/v1/webhooks/billing": {
       "post": {
         "tags": ["Billing"],
@@ -382,6 +402,38 @@
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
           "503": { "description": "The webhook secret is not configured." }
+        }
+      }
+    },
+    "/api/v1/webhooks/stripe": {
+      "post": {
+        "tags": ["Billing"],
+        "summary": "Receive a Stripe test-mode webhook",
+        "description": "Stripe signs the raw body with `Stripe-Signature: t=<unix>,v1=<hex>` where the digest is `HMAC-SHA256(STRIPE_WEBHOOK_SECRET, t + \".\" + rawBody)`, validated by the shared verifier within 300 seconds. `checkout.session.completed` resolves the learner from `data.object.metadata.userId`, falling back to `data.object.client_reference_id`, and activates `DEMO_PREMIUM`. Event identifiers are deduplicated in `processed_events`; a repeated id returns `duplicate`. `livemode: true` is rejected with 400.",
+        "operationId": "receiveStripeWebhook",
+        "parameters": [
+          {
+            "name": "Stripe-Signature",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StripeEvent" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result of processing the event.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/WebhookResult" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "503": { "description": "The Stripe webhook secret is not configured." }
         }
       }
     },
@@ -769,6 +821,39 @@
           "data": {
             "type": "object",
             "properties": { "userId": { "type": "string" } }
+          }
+        }
+      },
+      "CheckoutSessionResponse": {
+        "type": "object",
+        "required": ["checkoutUrl", "sessionId"],
+        "properties": {
+          "checkoutUrl": { "type": "string", "format": "uri", "description": "HTTPS URL on checkout.stripe.com (/c/pay/... or /pay/...) of the hosted test-mode session." },
+          "sessionId": { "type": "string", "example": "cs_test_..." }
+        }
+      },
+      "StripeEvent": {
+        "type": "object",
+        "required": ["id", "type", "livemode", "data"],
+        "properties": {
+          "id": { "type": "string", "example": "evt_..." },
+          "type": { "type": "string", "example": "checkout.session.completed" },
+          "livemode": { "type": "boolean", "example": false },
+          "data": {
+            "type": "object",
+            "properties": {
+              "object": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "example": "cs_test_..." },
+                  "client_reference_id": { "type": "string" },
+                  "metadata": {
+                    "type": "object",
+                    "properties": { "userId": { "type": "string" } }
+                  }
+                }
+              }
+            }
           }
         }
       },

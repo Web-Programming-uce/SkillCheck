@@ -39,8 +39,20 @@ public class WebhookSignatureVerifier {
         this.clock = clock;
     }
 
+    /**
+     * Verifies a signature produced with the configured billing webhook secret.
+     */
     public void verify(byte[] rawBody, String header) {
-        if (secret == null || secret.isBlank()) {
+        verify(secret, rawBody, header);
+    }
+
+    /**
+     * Verifies a signature with an explicit secret. Stripe uses the same {@code t=...,v1=...}
+     * HMAC-SHA256 scheme with its own signing secret, so the Stripe adapter reuses this verifier
+     * instead of duplicating the validation rules.
+     */
+    public void verify(String signingSecret, byte[] rawBody, String header) {
+        if (signingSecret == null || signingSecret.isBlank()) {
             throw new WebhookNotConfiguredException();
         }
         if (rawBody == null || header == null || header.isBlank()) {
@@ -75,7 +87,7 @@ public class WebhookSignatureVerifier {
             throw invalid();
         }
 
-        String expected = hmacHex(secret, seconds, rawBody);
+        String expected = hmacHex(signingSecret, seconds, rawBody);
         boolean matches = MessageDigest.isEqual(
                 expected.getBytes(StandardCharsets.US_ASCII),
                 signature.toLowerCase().getBytes(StandardCharsets.US_ASCII));

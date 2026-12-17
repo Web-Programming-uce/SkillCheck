@@ -50,6 +50,13 @@ Errors are returned as JSON (`timestamp`, `status`, `error`, `message`, `path`) 
 | `FLYWAY_ALLOW_OUT_OF_ORDER` | `false` | One-time opt-in when a reviewed V6/V7 database is missing V5. |
 | `WEBSOCKET_ALLOWED_ORIGINS` | `http://127.0.0.1:5173,http://127.0.0.1:8080` | Comma-separated origins allowed to open `/ws/attempts` |
 | `BILLING_WEBHOOK_SECRET` | (not committed) | HMAC-SHA256 secret of the test-mode billing provider. Empty disables the webhook with `503` |
+| `STRIPE_SECRET_KEY` | (not committed) | Stripe test-mode secret key (`sk_test_...`). Empty disables `POST /api/v1/billing/checkout-session` with `503` |
+| `STRIPE_WEBHOOK_SECRET` | (not committed) | Stripe webhook signing secret (`whsec_...`). Empty disables `POST /api/v1/webhooks/stripe` with `503` |
+| `STRIPE_API_BASE` | `https://api.stripe.com` | Base URL of the Stripe API. Tests point it at a mock server |
+| `STRIPE_SUCCESS_URL` | (not committed) | Approved HTTPS return URL after Checkout, for example `https://app.example/#/premium` |
+| `STRIPE_CANCEL_URL` | (not committed) | Approved HTTPS cancel URL, for example `https://app.example/#/premium?checkout=cancelled` |
+| `STRIPE_AMOUNT_CENTS` | `990` | One-off test-mode price in the smallest currency unit |
+| `STRIPE_CURRENCY` | `usd` | ISO currency code of the one-off test price |
 | `REDIS_HOST` | `localhost` | Redis host used by the catalog cache when `CATALOG_CACHE_ENABLED=true` |
 | `REDIS_PORT` | `6379` | Redis port used by the catalog cache |
 | `REDIS_PASSWORD` | (not committed) | Redis password; the datastores overlay supplies it from `infra/.env` |
@@ -103,6 +110,31 @@ and mismatched digests (compared with `MessageDigest.isEqual`) return a generic 
   `{"status":"processed"}`.
 - Any other type returns `{"status":"ignored"}`.
 - `livemode: true` is rejected with `400`; a missing secret returns `503`.
+
+## Stripe test-mode Checkout (`POST /api/v1/billing/checkout-session`)
+
+The official contract is [`docs/contracts/billing-checkout.yaml`](../../../docs/contracts/billing-checkout.yaml).
+The endpoint requires a bearer token and takes no body. `StripeCheckoutClient` sends one
+form-encoded `POST /v1/checkout/sessions` through `RestClient` (no Stripe SDK) with `mode=payment`,
+`client_reference_id` and `metadata[userId]` set to the JWT `sub`, the configured HTTPS
+`STRIPE_SUCCESS_URL` / `STRIPE_CANCEL_URL` and a one-off inline test price. It returns
+`{"checkoutUrl":"https://checkout.stripe.com/...","sessionId":"cs_test_..."}`. The hosted URL must
+be HTTPS on `checkout.stripe.com` with a `/c/pay/` or `/pay/` path; a blank key or a non-HTTPS
+return URL returns `503`, and a Stripe failure returns a generic `502`. The endpoint never receives
+or logs card data.
+
+## Stripe webhook (`POST /api/v1/webhooks/stripe`)
+
+Stripe signs the raw body with `Stripe-Signature: t=<unix>,v1=<hex>` using
+`STRIPE_WEBHOOK_SECRET`. The controller reuses `WebhookSignatureVerifier` with that secret and
+header, rejects `livemode: true`, resolves the learner from `data.object.metadata.userId` (falling
+back to `data.object.client_reference_id`), deduplicates by event id in `processed_events` and
+upgrades `checkout.session.completed` to `DEMO_PREMIUM` through the same `BillingService` used by
+the legacy route. `/api/v1/webhooks/billing` remains available for its existing tests. Both routes
+are the only public webhook paths in `SecurityConfig`.
+
+Stripe does not support Ecuadorian merchants (Master RISK-06). This integration is test-mode only;
+live keys must never be committed and `livemode: true` events are rejected.
 
 ## OpenAPI
 

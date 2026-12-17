@@ -31,6 +31,18 @@ class WebhookSignatureVerifierTest {
     }
 
     @Test
+    void verifiesWithAnExplicitSecretForTheStripeAdapter() {
+        String stripeSecret = "whsec_test";
+        String header = WebhookSignatureVerifier.sign(stripeSecret, NOW, BODY);
+
+        assertThatNoException().isThrownBy(() -> verifier.verify(stripeSecret, BODY, header));
+        assertThatThrownBy(() -> verifier.verify(SECRET, BODY, header))
+                .isInstanceOf(InvalidWebhookSignatureException.class);
+        assertThatThrownBy(() -> verifier.verify(" ", BODY, header))
+                .isInstanceOf(WebhookNotConfiguredException.class);
+    }
+
+    @Test
     void rejectsATamperedBody() {
         String header = WebhookSignatureVerifier.sign(SECRET, NOW, BODY);
         byte[] tampered = "{\"id\":\"evt_2\"}".getBytes(StandardCharsets.UTF_8);

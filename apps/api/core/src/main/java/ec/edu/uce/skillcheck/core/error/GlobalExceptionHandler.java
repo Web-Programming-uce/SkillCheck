@@ -1,6 +1,8 @@
 package ec.edu.uce.skillcheck.core.error;
 
 import ec.edu.uce.skillcheck.core.attempt.application.AudioStorageException;
+import ec.edu.uce.skillcheck.core.error.BillingNotConfiguredException;
+import ec.edu.uce.skillcheck.core.error.BillingProviderException;
 import io.sentry.Sentry;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
@@ -103,6 +105,19 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleWebhookNotConfigured(
             WebhookNotConfiguredException ex, HttpServletRequest request) {
         return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(BillingNotConfiguredException.class)
+    public ResponseEntity<ApiError> handleBillingNotConfigured(
+            BillingNotConfiguredException ex, HttpServletRequest request) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(BillingProviderException.class)
+    public ResponseEntity<ApiError> handleBillingProvider(
+            BillingProviderException ex, HttpServletRequest request) {
+        log.warn("Billing provider request failed ({})", ex.getClass().getSimpleName());
+        return build(HttpStatus.BAD_GATEWAY, "The billing provider is temporarily unavailable.", request);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

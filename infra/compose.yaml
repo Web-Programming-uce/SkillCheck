@@ -15,6 +15,12 @@ x-core: &core
     # Browser Origin reaches Core unchanged through Nginx and the gateway: same origins as
     # GATEWAY_ALLOWED_ORIGINS plus the Vite dev server.
     WEBSOCKET_ALLOWED_ORIGINS: ${WEBSOCKET_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,https://localhost,http://tauri.localhost,https://tauri.localhost,tauri://localhost,http://localhost:5173,http://127.0.0.1:5173}
+    # Test-mode billing. Empty values keep both the webhooks and Checkout creation disabled (503).
+    BILLING_WEBHOOK_SECRET: ${BILLING_WEBHOOK_SECRET:-}
+    STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+    STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-}
+    STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-}
   networks: [data, backplane]
   volumes:
     - audio-data:/data/audio
