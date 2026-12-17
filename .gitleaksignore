@@ -1,0 +1,2 @@
+# WP-142 test fixture: 11-letter dummy value with the live-key prefix, used to assert that live keys are rejected. Not a real Stripe key.
+fc93cbde94e00b7f1473a21b64ae8abd80c0c537:apps/api/core/src/test/java/ec/edu/uce/skillcheck/core/billing/StripeCheckoutClientTest.java:stripe-access-token:142
