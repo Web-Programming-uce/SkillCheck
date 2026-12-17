@@ -15,7 +15,8 @@ Application baseline b9e4fd0. pnpm audit reported one critical, 23 high and one 
 
 | Date | Package and version | Advisory | Decision | Triage owner |
 | --- | --- | --- | --- | --- |
-| 2026-12-08 | cross-spawn 7.0.6 (development dependency) | GHSA-ghv9-86vm-4v8m, reported CVSS 9.2 | Open. Review dependency paths and remediation with the module owner. | Scrum Master coordinates triage |
+| 2026-12-08 | cross-spawn 7.0.6 (development dependency) | GHSA-ghv9-86vm-4v8m, reported CVSS 9.2 | Resolved 2026-12-10 by the `cross-spawn: ^7.1.2` override in `pnpm-workspace.yaml`, commit [`2d4a95c`](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/commit/2d4a95c3e0f623b2bb060d6040c588a74e058cee); the lockfile resolves 7.1.2. Originally recorded as open. | Scrum Master coordinates triage |
+| 2026-12-08 | tar 7.5.24 (development dependency, `@capacitor/cli`) | 21 HIGH scanner records, listed under Module handoff | Resolved 2026-12-10 by the `tar: ^8.1.7` override in `pnpm-workspace.yaml`, commit [`2d4a95c`](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/commit/2d4a95c3e0f623b2bb060d6040c588a74e058cee); the lockfile resolves 8.1.7. Row added 2026-12-16 (WP-201). | Jostin Lemache |
 
 No risk acceptance recorded.
 
