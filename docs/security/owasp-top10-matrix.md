@@ -8,10 +8,10 @@ The instructor's implementation assignment identifies these controls as SEG-01 t
 | SEG-02 / MON-02 · Authenticate requests | A07 Authentication Failures | JwtDecoderConfig and the WP-104 local realm | JwtAudienceValidatorTest.rejectsTokenWithAnotherAudience; SecurityConfigTest.adminEndpointWithoutTokenReturns401Json; three k6 attempts authenticated through Keycloak PKCE | VERIFICADO (local realm and named cases) |
 | SEG-03 / MON-03 · Enforce authorization | A01 Broken Access Control | WP-96 owner-scoped attempts and WP-94 role mapping | AttemptServiceTest.cannotReadSomeoneElsesAttempt and SecurityConfigTest.userRoleCannotCreateChallenges | VERIFICADO (ownership and role checks) |
 | SEG-04 / MON-04 · Prevent injection | A05 Injection | ChallengeSpecifications builds Criteria API predicates and escapes LIKE wildcards | On a seeded catalog, an empty search returned five rows; literal percent and underscore each returned zero. | VERIFICADO (catalog search) |
-| SEG-05 / MON-05 · Protect private data and secrets | A04 Cryptographic Failures | LocalAudioStorageAdapter and WP-98 webhook signature validation | LocalAudioStorageAdapterTest.storesAndDeletesInsideTheBaseDirectory and BillingWebhookControllerTest.invalidSignatureReturnsGeneric400 passed. Deployment storage permissions still need review. | IMPLEMENTADO (deployment evidence pending) |
+| SEG-05 / MON-05 · Protect private data and secrets | A04 Cryptographic Failures | LocalAudioStorageAdapter and WP-98 webhook signature validation | LocalAudioStorageAdapterTest.storesAndDeletesInsideTheBaseDirectory and BillingWebhookControllerTest.invalidSignatureReturnsGeneric400 passed. On the local DEV stack, core and gateway run without root, `.env` is ignored, gitleaks found no leaks and `/data/audio` is not world-writable. Open findings are listed in the [SK-502 evidence](../sprint-4/evidence/SK-502.md). | IMPLEMENTADO (local evidence recorded; 4 open findings with owner) |
 | SEG-06 / MON-06 · Handle errors without internal details | A10 Mishandling of Exceptional Conditions | Core GlobalExceptionHandler | ChallengeControllerTest.databaseFailureReturnsControlledJsonErrorWithoutStackTrace | VERIFICADO (local Java tests) |
 | SEG-07 / MON-07 · Secure browser/API interactions | A02 Security Misconfiguration | GatewayCorsConfiguration handles exact origins. WP-105 adds browser security headers. | GatewayRoutingTest.rejectsUnlistedOrigin and permitsConfiguredCapacitorPreflightWithoutCredentials. Cookie/CSRF decisions and headers require separate evidence. | VERIFICADO (exact CORS only) |
-| SEG-08 / MON-08 · Review vulnerable dependencies | A03 Software Supply Chain Failures | WP-113 inventory scans and decision register | pnpm audit, OSV and Trivy SBOM scans completed for the integrated dependencies. HIGH gate blocked; review and image scans remain open. | VERIFICADO (inventory review) |
+| SEG-08 / MON-08 · Review vulnerable dependencies | A03 Software Supply Chain Failures | WP-113 inventory scans and decision register | HIGH gate green on develop (run [50026352452](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/actions/runs/50026352452)). The OSV gate covers `apps/api` and the pnpm lockfile; Trivy covers the core, gateway and web images. comm-lab and the Cargo lockfiles are in the SBOM but outside the OSV gate, with open findings: guava (Jordan Sánchez) and three unmaintained Rust crates (Jostin Lemache). The comm-lab and rendering-lab runtime images also have open findings. Details and owners are in the [SK-502 evidence](../sprint-4/evidence/SK-502.md). | IMPLEMENTADO (gate green for `apps/api` and pnpm; open findings with owner outside the gate) |
 
 Related issues: [WP-94](https://uce-group-webprogramming.atlassian.net/browse/WP-94), [WP-96](https://uce-group-webprogramming.atlassian.net/browse/WP-96), [WP-98](https://uce-group-webprogramming.atlassian.net/browse/WP-98), [WP-104](https://uce-group-webprogramming.atlassian.net/browse/WP-104), [WP-105](https://uce-group-webprogramming.atlassian.net/browse/WP-105). Record the commit, test results and environment before changing a control to VERIFICADO.
 
@@ -86,10 +86,19 @@ docker run --rm \
 mkdir -p security-results
 mvn -B -f apps/api/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json
 cp apps/api/target/bom.json security-results/maven.cdx.json
+mvn -B -f apps/comm-lab/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json
+cp apps/comm-lab/target/bom.json security-results/comm-lab.cdx.json
 docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/pnpm-lock.yaml \
   -o cyclonedx-json > security-results/pnpm.cdx.json
+docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/apps/desktop/src-tauri/Cargo.lock \
+  -o cyclonedx-json > security-results/cargo-desktop.cdx.json
+docker run --rm -v "$PWD:/repo:ro" anchore/syft:v1.57.2 scan file:/repo/packages/audio-wasm/Cargo.lock \
+  -o cyclonedx-json > security-results/cargo-audio-wasm.cdx.json
 jq -e 'any(.components[]; .name == "react")' security-results/pnpm.cdx.json >/dev/null
 jq -e 'any(.components[]; .name == "spring-core")' security-results/maven.cdx.json >/dev/null
+jq -e 'any(.components[]; .name == "graphql-java")' security-results/comm-lab.cdx.json >/dev/null
+jq -e 'any(.components[]; .name == "tauri")' security-results/cargo-desktop.cdx.json >/dev/null
+jq -e 'any(.components[]; .name == "wasm-bindgen")' security-results/cargo-audio-wasm.cdx.json >/dev/null
 ```
 
 Record findings in the [dependency review register](dependency-review.md).

@@ -8,6 +8,10 @@ SkillCheck is a Universidad Central del Ecuador project for practicing oral comm
 
 Start with the [R01–R26 ledger](docs/requirements/SkillCheck_Master_Specification.md#135-week-4-requirement-ledger), [university matrix](docs/requirements/university-compliance-matrix.md) and [story evidence convention](docs/sprint-4/evidence/README.md). The [Next.js rendering lab](apps/rendering-lab/README.md) demonstrates the five rendering modes independently of the React product. [Native evidence](docs/sprint-4/evidence/SK-408.md) covers Windows DEV with synthetic input and an Android microphone probe. Authenticated Android and live QA remain pending. Follow the [QA runbook](docs/workflow/QA_RUNBOOK.md) before reporting deployment or platform parity.
 
+The [communication lab](apps/comm-lab/README.md) demonstrates GraphQL, gRPC and SOAP. Run `mvn -f apps/comm-lab/pom.xml verify` with Java 21. If Windows reports an invalid proto directory, use a checkout path without accented characters.
+
+See the [test report](docs/testing/test-report.md) for CI artifacts and the [lab checks](docs/sprint-4/evidence/SK-506.md) for API availability scenarios. The [Astro site](docs/sprint-4/evidence/SK-303.md) builds four public pages. The [Wasm audio preview](docs/sprint-4/evidence/SK-304.md) has Chromium and Windows benchmarks. [Premium](docs/sprint-4/evidence/SK-302.md) and [monitoring](docs/sprint-4/evidence/SK-503.md) still need external provider verification.
+
 Use Node 24, pnpm 12.25.1 and Java 21. Run `pnpm install --frozen-lockfile`, `pnpm check` and `python3 scripts/check_repository.py`. The desktop check requires Cargo.
 
 ## Problem statement
