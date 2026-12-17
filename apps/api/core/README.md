@@ -50,8 +50,22 @@ Errors are returned as JSON (`timestamp`, `status`, `error`, `message`, `path`) 
 | `FLYWAY_ALLOW_OUT_OF_ORDER` | `false` | One-time opt-in when a reviewed V6/V7 database is missing V5. |
 | `WEBSOCKET_ALLOWED_ORIGINS` | `http://127.0.0.1:5173,http://127.0.0.1:8080` | Comma-separated origins allowed to open `/ws/attempts` |
 | `BILLING_WEBHOOK_SECRET` | (not committed) | HMAC-SHA256 secret of the test-mode billing provider. Empty disables the webhook with `503` |
+| `REDIS_HOST` | `localhost` | Redis host used by the catalog cache when `CATALOG_CACHE_ENABLED=true` |
+| `REDIS_PORT` | `6379` | Redis port used by the catalog cache |
+| `REDIS_PASSWORD` | (not committed) | Redis password; the datastores overlay supplies it from `infra/.env` |
+| `CATALOG_CACHE_ENABLED` | `false` | Enables the Redis catalog cache; the datastores overlay sets it to `true` |
+| `CATALOG_CACHE_TTL` | `5m` | TTL of cached catalog, search and challenge entries |
 
 The server listens on port `8080`. See [`.env.example`](.env.example). Never commit a real `.env`.
+
+## Catalog cache (Redis)
+
+The public catalog endpoints (`GET /api/v1/challenges`, `/search` and `/{id}`) are cached in Redis when `CATALOG_CACHE_ENABLED=true`; without it Core uses a no-op cache manager and never opens a Redis connection. `infra/compose.datastores.yaml` enables the cache for `core-a` and `core-b` and injects the Redis credentials.
+
+- Cache names: `challengeCatalog`, `challengeSearch` and `challengeDetail`, each with the configured TTL (`CATALOG_CACHE_TTL`, default `5m`). Stored values use typed JSON serializers for the catalog records, not polymorphic typing.
+- Keys include the method, the audience (`admin` or `public`) and every method argument, including all search filters, paging and sort parameters. Admin and public reads never share an entry, and different searches never collide.
+- `POST`, `PUT` and `DELETE /api/v1/challenges` evict all three caches after the write succeeds; the cache advisor wraps the transaction advisor so a cache hit opens no transaction and an eviction happens after commit.
+- Fail-open: `LoggingCacheErrorHandler` logs and swallows Redis errors (without keys or values), so requests fall back to PostgreSQL. `management.health.redis.enabled=false` keeps `/actuator/health` `UP` when Redis is stopped; stale entries beyond a failed eviction are bounded by the TTL.
 
 ## Recording and evaluation
 

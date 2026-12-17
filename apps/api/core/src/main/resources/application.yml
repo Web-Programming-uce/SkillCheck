@@ -18,6 +18,17 @@ spring:
     locations: classpath:db/migration
     # Opt in only while upgrading a verified V6/V7 database missing V5.
     out-of-order: ${FLYWAY_ALLOW_OUT_OF_ORDER:false}
+  data:
+    redis:
+      # Used by the catalog cache only when skillcheck.cache.enabled=true (the datastores
+      # overlay). Short timeouts keep the fail-open path fast when Redis is down.
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 500ms
+      connect-timeout: 500ms
+      repositories:
+        enabled: false
 
 server:
   port: 8080
@@ -38,6 +49,11 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    redis:
+      # The catalog cache fails open: Redis being down must never mark Core DOWN and remove
+      # replicas from the load balancer (WP-143 / SK-406).
+      enabled: false
 
 springdoc:
   api-docs:
@@ -66,3 +82,7 @@ skillcheck:
   billing:
     # HMAC-SHA256 secret of the test-mode billing provider. Empty disables the endpoint with 503.
     webhook-secret: ${BILLING_WEBHOOK_SECRET:}
+  cache:
+    # Catalog cache is enabled by the datastores overlay only; otherwise a no-op manager is used.
+    enabled: ${CATALOG_CACHE_ENABLED:false}
+    ttl: ${CATALOG_CACHE_TTL:5m}
