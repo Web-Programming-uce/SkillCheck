@@ -139,7 +139,7 @@ class StripeCheckoutClientTest {
 
     @Test
     void liveKeyIsRejectedBeforeContactingStripe() {
-        assertThatThrownBy(() -> client("sk_live_placeholder", SUCCESS_URL, CANCEL_URL).create("user-1"))
+        assertThatThrownBy(() -> client("sk_live_x", SUCCESS_URL, CANCEL_URL).create("user-1"))
                 .isInstanceOf(BillingNotConfiguredException.class);
         server.verify();
     }
