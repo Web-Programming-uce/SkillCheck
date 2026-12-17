@@ -1,10 +1,10 @@
 # Week 4 synchronization · WP-154
 
-Draft for review on 15 December 2026 at `2361aba`. No Confluence publication is claimed.
+Draft for review on 17 December 2026 at `886c181`. No Confluence publication is claimed.
 
 1. Append [Master §13.5](SkillCheck_Master_Specification.md#135-week-4-requirement-ledger) after the QA candidate. Keep the Sprint 3 audit as history.
 2. Link the [evidence convention](../sprint-4/evidence/README.md) and [academic matrix](university-compliance-matrix.md). Record the integrated SHA and review date on publication.
-3. Preserve the R11 partial status, synthetic scoring disclosure and open instructor questions. WP-135 is integrated with proposed ADRs. Include the WP-151 matrix after review. Check WP-137 before applying proposed architecture changes.
+3. Preserve the R11 partial status, synthetic scoring disclosure and open instructor questions. WP-135 is integrated with proposed ADRs. Include the merged WP-151 matrix, three verified protocol demos, Astro build, Wasm benchmarks and downloaded reports. Keep WP-137 recommendations separate from approved changes.
 4. On Friday, reconcile each story status with the referenced artifact. Record the Confluence version and reviewer in the delivery note.
 
 ---

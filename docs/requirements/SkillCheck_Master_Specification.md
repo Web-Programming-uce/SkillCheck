@@ -615,45 +615,50 @@ The protected web build and runtime require a consistent OIDC issuer and public 
 
 ## 13.5 Week 4 requirement ledger
 
-15 December 2026 · WP-154 / WP-218 · `2361aba`. Sections 13.1–13.4 retain the Sprint 3 chronology. These rows distinguish implemented scope, partial evidence, plans and deviations. A design link on a planned row identifies intent only. No row grants instructor or QA acceptance.
+17 December 2026 · WP-154 / WP-218 · `886c181`. Sections 13.1–13.4 retain the Sprint 3 chronology. These rows distinguish implemented scope, partial evidence, plans and deviations. A design link on a planned row identifies intent only. No row grants instructor or QA acceptance.
 
 | ID | Requirement | Status | Evidence or plan | Scope and missing evidence |
 | --- | --- | --- | --- | --- |
 | R01 | Monorepo | Implementado | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | Workspace packages and Maven modules share this repository. |
 | R02 | Spring and React | Implementado | [app](../../apps/web/src/app) | React routes consume the Spring API under apps/api. |
 | R03 | Three clients and roles | Parcial | [SPRINT3_QA_INTEGRATION.md](../../docs/workflow/SPRINT3_QA_INTEGRATION.md) | [Windows DEV passed](../sprint-4/evidence/SK-408.md) with synthetic input. Authenticated Android and QA remain blocked. |
-| R04 | Microfrontends | Planificado | [c4-containers.md](../../docs/architecture/c4-containers.md) | Independent federation and deployment evidence pending. |
-| R05 | Identity and edge | Parcial | [QA_RUNBOOK.md](../../infra/keycloak/QA_RUNBOOK.md) | Verify Cloudflare and deployed CORS with the issuer. |
+| R04 | Microfrontends | Desviación | [WP-137](../architecture/week4-decisions.md) | Module Federation remains absent. The proposed exception awaits review. |
+| R05 | Identity and edge | Parcial | [WP-137](../architecture/week4-decisions.md) | Keycloak and CORS are present. Cloudflare is missing. |
 | R06 | AWS and PaaS | Planificado | [README.md](../../infra/README.md) | Require deployment records for both environments. |
-| R07 | Payment | Parcial | [billing](../../apps/api/core/src/main/java/ec/edu/uce/skillcheck/core/billing) | Billing receiver exists. Checkout demonstration pending. |
-| R08 | Tests and Actions | Parcial | [ci.yml](../../.github/workflows/ci.yml) | Confirm coverage downloads and native results after WP-149. |
+| R07 | Payment | Parcial | [SK-302](../sprint-4/evidence/SK-302.md) | Premium UI is implemented. Stripe test delivery and Android acceptance are pending. |
+| R08 | Tests and Actions | Implementado | [SK-402](../sprint-4/evidence/SK-402.md) | The test report links downloaded coverage, browser, Android and Rust evidence. |
 | R09 | Containers and registry | Parcial | [publish-images.yml](../../.github/workflows/publish-images.yml) | Supply published digests and pull evidence. |
-| R10 | Design principles | Parcial | [backend-hexagonal.md](../../docs/architecture/backend-hexagonal.md) | Map four principles to reviewed code examples. |
+| R10 | Design principles | Implementado | [WP-137](../architecture/week4-decisions.md) | Four design principles are mapped to code in Decision 4. |
 | R11 | Four stores | Parcial | [compose.datastores.yaml](../../infra/compose.datastores.yaml) | MongoDB and Qdrant initialization lacks application usage evidence. Require reads and writes. |
 | R12 | API gateway | Implementado | [application.yml](../../apps/api/gateway/src/main/resources/application.yml) | Spring Gateway defines application routes. |
 | R13 | Balancing | Parcial | [LOAD_TEST_REPORT.md](../../docs/workflow/LOAD_TEST_REPORT.md) | Local distribution measured. Cloud routing pending. |
-| R14 | Communications | Parcial | [university-compliance-matrix.md](../../docs/requirements/university-compliance-matrix.md) | REST, socket and billing source present. Verify delivery and academic labs. |
-| R15 | Architecture styles | Parcial | [ADR-0004-client-architecture.md](../../docs/decisions/ADR-0004-client-architecture.md) | Verify client separation alongside hexagonal backend. |
-| R16 | Monitoring | Parcial | [skillcheck.json](../../infra/bi/grafana/provisioning/dashboards/skillcheck.json) | Dashboard exists. Show operational alerts and delivery. |
+| R14 | Communications | Parcial | [university-compliance-matrix.md](../../docs/requirements/university-compliance-matrix.md) | GraphQL, gRPC and SOAP passed isolated checks. Verify integrated REST, WebSocket and billing delivery. |
+| R15 | Architecture styles | Implementado | [WP-137](../architecture/week4-decisions.md) | Decision 4 maps the hexagonal backend and MVVM client. |
+| R16 | Monitoring | Parcial | [SK-503](../sprint-4/evidence/SK-503.md) | Synthetic Sentry checks passed. Provider delivery and alerts remain open. |
 | R17 | Availability | Planificado | [ADR-0007-networking.md](../../docs/decisions/ADR-0007-networking.md) | Production multi-AZ failover exercise pending. |
 | R18 | Documentation | Implementado | [GIT_WORKFLOW.md](../../docs/workflow/GIT_WORKFLOW.md) | Workflow, ADRs and OpenAPI committed. |
 | R19 | Model evaluation | Desviación | [FakeSpeechToTextAdapter.java](../../apps/api/core/src/main/java/ec/edu/uce/skillcheck/core/evaluation/adapter/out/stt/FakeSpeechToTextAdapter.java) | Synthetic demo only. Live inference pending. |
 | R20 | n8n | Planificado | [ADR-0006-data-and-ai.md](../../docs/decisions/ADR-0006-data-and-ai.md) | Supply workflow and consent-filtered run. |
-| R21 | Private retrieval | Planificado | [ADR-0006-data-and-ai.md](../../docs/decisions/ADR-0006-data-and-ai.md) | Demonstrate ownership isolation. |
-| R22 | Astro | Planificado | [README.md](../../apps/site/README.md) | Public site build pending. |
+| R21 | Private retrieval | Desviación | [WP-137](../architecture/week4-decisions.md) | Private retrieval is absent. The proposed exception is unapproved. |
+| R22 | Astro | Implementado | [SK-303](../sprint-4/evidence/SK-303.md) | Four static pages build and the site suite passed in CI. |
 | R23 | SDD and ODD | Parcial | [acceptance-criteria-sprint-3.md](../../docs/product/acceptance-criteria-sprint-3.md) | Attach feedback, iteration and instructor acceptance. |
-| R24 | WebAssembly | Planificado | [rendering-strategy.md](../../docs/architecture/rendering-strategy.md) | Require compiled feature extraction and browser test. |
-| R25 | Embeddings | Planificado | [qdrant-init.sh](../../infra/datastores/qdrant-init.sh) | Require versioning, indexing, query and deletion evidence. |
+| R24 | WebAssembly | Implementado | [SK-304](../sprint-4/evidence/SK-304.md) | The Rust audio indicator was benchmarked in Chromium and Windows WebView2. Android remains pending. |
+| R25 | Embeddings | Desviación | [WP-137](../architecture/week4-decisions.md) | No embedding lifecycle is demonstrated. The proposed exception is unapproved. |
 | R26 | OWASP | Parcial | [owasp-top10-matrix.md](../../docs/security/owasp-top10-matrix.md) | Collect the current authorized suite and review residual findings. |
 
-### Evidence integrated through 15 December
+### Evidence integrated through 17 December
 
 | Evidence | Observed result | Remaining decision |
 | --- | --- | --- |
 | [SK-101](../sprint-4/evidence/SK-101.md) | The separate Next.js workspace builds in server and export modes. | Docker validation remains open in the initial report. |
 | [SK-102](../sprint-4/evidence/SK-102.md), [SK-103](../sprint-4/evidence/SK-103.md), [SK-104](../sprint-4/evidence/SK-104.md) | Request HTML, static pages, revalidation, client fetch and Jamstack fallback were demonstrated. | EXT-04 concerns instructor acceptance. These demos do not satisfy R22 Astro. |
 | [SK-105](../sprint-4/evidence/SK-105.md) | The route table and ratification package are present. | ADR-0003 through ADR-0007 are proposed until signed. |
+| [SK-201](../sprint-4/evidence/SK-201.md), [SK-202](../sprint-4/evidence/SK-202.md), [SK-203](../sprint-4/evidence/SK-203.md), [SK-204](../sprint-4/evidence/SK-204.md) | [Lab CI](https://github.com/Web-Programming-uce/Web-Programming-Doc-Work/actions/runs/49955275758) passed at `73915e8`. Local Maven verification passed all 16 cases at `886c181`. | Verify SBOM inclusion separately. |
 | [SK-301](../sprint-4/evidence/SK-301.md), [SK-408](../sprint-4/evidence/SK-408.md) | Windows DEV completed the journey with synthetic audio. Android tested a public shell and an isolated physical mic probe. | R03 remains partial. Authenticated Android, screen reader sessions and live QA remain open. |
+| [SK-107](../sprint-4/evidence/SK-107.md) | Decisions map gaps and code examples. | Owner approval is required before changing the specification. |
+| [SK-302](../sprint-4/evidence/SK-302.md), [SK-303](../sprint-4/evidence/SK-303.md), [SK-304](../sprint-4/evidence/SK-304.md) | Premium frontend, Astro and local audio analysis landed. | Stripe and device evidence remain separate. |
+| [SK-401](../sprint-4/evidence/SK-401.md), [SK-402](../sprint-4/evidence/SK-402.md), [SK-403](../sprint-4/evidence/SK-403.md) | The test report confirms the CI downloads. The matrix has 44 rows. | Obtain SK-501 and instructor decisions. |
+| [SK-503](../sprint-4/evidence/SK-503.md), [SK-506](../sprint-4/evidence/SK-506.md) | Synthetic monitoring and lab checks are documented. | Verify alert delivery and EXT-04. |
 
 ### Week 4 review
 
