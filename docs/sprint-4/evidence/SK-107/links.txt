@@ -1,0 +1,2 @@
+Files: docs/architecture/week4-decisions.md, docs/architecture/README.md, docs/sprint-4/evidence/SK-107.md
+Relative links checked: 76; missing: 0.

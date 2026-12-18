@@ -1,0 +1,62 @@
+name: skillcheck-rendering-lab
+
+services:
+  demo-api:
+    image: node:24-alpine
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    environment:
+      PORT: "4010"
+      ALLOWED_ORIGINS: "http://localhost:3100,http://localhost:3101"
+    volumes:
+      - ./demo-api:/app:ro
+    ports:
+      - "4010:4010"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4010/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build:
+      context: ../..
+      dockerfile: apps/rendering-lab/Dockerfile
+      target: runtime
+      args:
+        RENDERING_MODE: server
+    environment:
+      DEMO_API_URL: http://demo-api:4010
+      PORT: "3100"
+    ports:
+      - "3100:3100"
+    depends_on:
+      demo-api:
+        condition: service_healthy
+
+  site:
+    build:
+      context: ../..
+      dockerfile: apps/rendering-lab/Dockerfile
+      target: static
+      args:
+        NEXT_PUBLIC_DEMO_API_URL: http://localhost:4010
+    ports:
+      - "3101:80"
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1/healthz
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      demo-api:
+        condition: service_healthy

@@ -1,0 +1,27 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+const steps = [
+  { title: "Elige un reto", text: "Selecciona una situación para practicar, como presentar un proyecto o responder una pregunta de entrevista." },
+  { title: "Graba tu respuesta", text: "Concede permiso al micrófono después de leer el consentimiento. El objetivo es hablar entre 60 y 90 segundos." },
+  { title: "Revisa el resultado", text: "Consulta la duración, el uso de muletillas y la claridad. Usa el comentario para preparar tu siguiente intento." },
+];
+---
+<SiteLayout title="Cómo funciona" description="Los pasos para practicar con un reto de comunicación oral en SkillCheck.">
+  <section class="site-container pt-12 md:pt-20">
+    <h1 class="page-heading">Cómo funciona SkillCheck</h1>
+    <p class="mt-5 max-w-xl text-ui-lg text-ui-text-muted">Una práctica breve te permite trabajar una situación concreta y saber en qué enfocarte la próxima vez.</p>
+    <ol class="mt-8 grid gap-4 md:grid-cols-3">
+      {steps.map(({ title, text }, index) => (
+        <li class="site-card">
+          <p class="mb-4 text-ui-link font-ui-semibold">Paso {index + 1}</p>
+          <h2 class="text-xl font-ui-bold">{title}</h2>
+          <p class="mt-2 text-ui-text-muted">{text}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+      <a class="primary-link" href="/planes/">Explorar planes <span aria-hidden="true">→</span></a>
+      <a class="text-link" href="/documentacion/">Leer la guía de uso</a>
+    </div>
+  </section>
+</SiteLayout>

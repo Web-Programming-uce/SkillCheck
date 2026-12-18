@@ -19,7 +19,7 @@ function run(program, parameters, cwd) {
   return result.status ?? 1;
 }
 
-function buildClient() {
+async function buildClient() {
   if (!existsSync(join(web, "package.json"))) {
     if (process.env.SKILLCHECK_ENV && process.env.SKILLCHECK_ENV !== "DEV") {
       throw new Error("QA and PROD require the shared React application.");
@@ -43,7 +43,40 @@ function buildClient() {
     throw new Error("VITE_API_BASE_URL must be an HTTPS ingress origin or a DEV loopback HTTP origin.");
   }
   process.env.VITE_API_BASE_URL = endpoint.origin;
+  process.env.VITE_CLIENT_PLATFORM = "windows";
+  process.env.VITE_DEPLOYMENT_ENV = { DEV: "development", QA: "qa", PROD: "production" }[environment];
 
+  let oidcOrigin = "";
+  process.env.SKILLCHECK_NATIVE_OIDC_ENV = environment;
+  process.env.SKILLCHECK_NATIVE_OIDC_AUTHORITY = "";
+  process.env.SKILLCHECK_NATIVE_OIDC_CLIENT_ID = "";
+  if (process.env.VITE_AUTH_MODE === "oidc") {
+    const authority = process.env.VITE_OIDC_AUTHORITY;
+    let issuer;
+    try {
+      issuer = new URL(authority ?? "");
+    } catch {
+      throw new Error("Windows OAuth requires a valid Keycloak realm issuer.");
+    }
+    const loopbackIssuer = environment === "DEV" && issuer.protocol === "http:" &&
+      ["127.0.0.1", "localhost", "[::1]"].includes(issuer.hostname);
+    const clientId = process.env.VITE_OIDC_CLIENT_ID;
+    if ((issuer.protocol !== "https:" && !loopbackIssuer) || issuer.username || issuer.password ||
+        issuer.hash || issuer.search || issuer.href !== authority ||
+        !/^(?:\/[a-z0-9][a-z0-9._~-]*)*\/realms\/[a-z0-9][a-z0-9._~-]*$/i.test(issuer.pathname) ||
+        !clientId || /\s/.test(clientId)) {
+      throw new Error("Windows OAuth requires a valid Keycloak realm issuer and public client ID.");
+    }
+    oidcOrigin = issuer.origin;
+    process.env.SKILLCHECK_NATIVE_OIDC_AUTHORITY = issuer.href;
+    process.env.SKILLCHECK_NATIVE_OIDC_CLIENT_ID = clientId;
+  }
+
+  process.env.VITE_SENTRY_DSN ??= "";
+  process.env.VITE_BUILD_SHA ??= "";
+  const { sentryBuildConfig } = await import("../web/sentry-config.ts");
+  const monitoring = sentryBuildConfig(process.env.VITE_SENTRY_DSN, process.env.VITE_BUILD_SHA);
+  const connectOrigins = [oidcOrigin, monitoring?.origin].filter(Boolean);
   const pnpm = process.env.npm_execpath;
   if (!pnpm) throw new Error("Run this command through pnpm.");
   // pnpm sets npm_execpath to its executable or its JavaScript entry point.
@@ -55,7 +88,12 @@ function buildClient() {
   }
 
   const base = JSON.parse(readFileSync(configPath, "utf8"));
-  const csp = base.app.security.csp.replace("http://127.0.0.1:8081", endpoint.origin);
+  // WebSocket origin of the same API host: wss: for HTTPS ingress, ws: only for DEV loopback HTTP.
+  const socketOrigin = `${endpoint.protocol === "https:" ? "wss:" : "ws:"}//${endpoint.host}`;
+  const csp = base.app.security.csp
+    .replaceAll("ws://127.0.0.1:8081", socketOrigin)
+    .replaceAll("http://127.0.0.1:8081", endpoint.origin)
+    .replace("connect-src ", "connect-src " + connectOrigins.map((origin) => origin + " ").join(""));
   const temporary = mkdtempSync(join(tmpdir(), "skillcheck-tauri-"));
   const overlay = join(temporary, "tauri.conf.json");
   try {
@@ -70,7 +108,7 @@ function buildClient() {
 }
 
 try {
-  process.exitCode = buildClient();
+  process.exitCode = await buildClient();
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

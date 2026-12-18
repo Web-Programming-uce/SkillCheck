@@ -1,0 +1,18 @@
+$ node e2e/clean-cache.mjs && playwright test -c e2e/playwright.config.ts --grep @api-off
+[e2e] cleared C:\Users\joseg\repos\Web-Programming-Doc-Work\apps\rendering-lab\.next\cache
+(node:25104) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[WebServer] ⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+
+Running 6 tests using 1 worker
+
+(node:18648) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\specs\jamstack.spec.ts:13:3 › Jamstack serves the static file with the API off @api-off › the demo API is really stopped for this run (46ms)
+  ok 2 [chromium] › e2e\specs\jamstack.spec.ts:17:3 › Jamstack serves the static file with the API off @api-off › the static part loads and the live block falls back to the snapshot (1.5s)
+  ok 3 [chromium] › e2e\specs\ssg.spec.ts:19:3 › SSG survives an API outage @api-off › the demo API is really stopped for this run (11ms)
+  ok 4 [chromium] › e2e\specs\ssg.spec.ts:23:3 › SSG survives an API outage @api-off › the three static pages return their build-time HTML (47ms)
+  ok 5 [chromium] › e2e\specs\ssg.spec.ts:40:3 › SSG survives an API outage @api-off › unknown slugs stay a 404 instead of rendering on demand (20ms)
+  ok 6 [chromium] › e2e\specs\ssg.spec.ts:45:3 › SSG survives an API outage @api-off › the page loads in the browser without calling the API (433ms)
+
+  6 passed (7.3s)

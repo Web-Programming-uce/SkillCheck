@@ -1,0 +1,86 @@
+{
+  "id": "skillcheckWeekly1",
+  "name": "SkillCheck weekly practice summary",
+  "active": false,
+  "nodes": [
+    {
+      "id": "7c1a3f52-0d7b-4a55-9b0e-1f2a6c8d4e01",
+      "name": "Signed weekly event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7c1a3f52-0d7b-4a55-9b0e-1f2a6c8d4e11",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "weekly-practice-summary",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "7c1a3f52-0d7b-4a55-9b0e-1f2a6c8d4e02",
+      "name": "Verify and filter consent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Same scheme as Core's WebhookSignatureVerifier: t=<unix>,v1=<hex HMAC-SHA256 of \"t.body\">.\nconst { createHmac, timingSafeEqual } = require('crypto');\n\nconst key = $env.SKILLCHECK_N8N_WEBHOOK_SECRET;\nif (!key) throw new Error('Signing key is not configured');\n\nconst reply = (statusCode, body) => {\n  // Delivery status only: no user data is logged.\n  console.log(JSON.stringify({ statusCode, ...body }));\n  return [{ json: { statusCode, body } }];\n};\nconst rejected = () => reply(401, { received: false });\n\nconst header = String($input.first().json.headers['x-skillcheck-signature'] ?? '');\nconst parts = {};\nfor (const part of header.split(',')) {\n  const [name, value] = part.trim().split('=', 2);\n  parts[name] = value;\n}\nif (!/^\\d{1,12}$/.test(parts.t ?? '') || !/^[0-9a-f]{64}$/i.test(parts.v1 ?? '')) return rejected();\nif (Math.abs(Math.floor(Date.now() / 1000) - Number(parts.t)) > 300) return rejected();\n\nconst rawBody = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst expected = createHmac('sha256', key).update(`${parts.t}.`).update(rawBody).digest();\nif (!timingSafeEqual(expected, Buffer.from(parts.v1, 'hex'))) return rejected();\n\nconst { users } = JSON.parse(rawBody.toString('utf8'));\nconst consented = users.filter((user) => user.consent === true);\n// No real channel yet: \"delivered\" is a recorded status, nothing is sent.\nreturn reply(200, {\n  received: true,\n  deliveredCount: consented.length,\n  skippedNoConsent: users.length - consented.length,\n});\n"
+      }
+    },
+    {
+      "id": "7c1a3f52-0d7b-4a55-9b0e-1f2a6c8d4e03",
+      "name": "Respond with status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Signed weekly event": {
+      "main": [
+        [
+          {
+            "node": "Verify and filter consent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify and filter consent": {
+      "main": [
+        [
+          {
+            "node": "Respond with status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}

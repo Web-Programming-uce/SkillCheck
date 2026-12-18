@@ -1,0 +1,25 @@
+Browser run for the exported /jamstack/ page
+Mode: live
+Generated at 2026-12-15T05:12:39.399Z
+Served by: python -m http.server 3101 (no Node at request time)
+Driver: @playwright/test 1.58.2 · Browser: chromium build 1259 (executablePath)
+Screenshots: jamstack-live.png, jamstack-fallback.png
+
+REQ GET http://127.0.0.1:4010/api/tips
+RES 200 http://127.0.0.1:4010/api/tips
+STATE live captured
+LIVE_TEXT LIVE BLOCK · API REACHABLE 3 tip(s) fetched by this browser at 2026-12-15T05:12:38.936Z Server rendering happens on every request · 2026-12-15T05:10:54.908Z Static generation happens once, at build ti
+PAGE_TITLE Jamstack · static file plus live API
+PAGE_URL http://127.0.0.1:3101/jamstack/
+
+--- fallback ---
+REQ GET http://127.0.0.1:4010/api/tips
+FAILED http://127.0.0.1:4010/api/tips net::ERR_CONNECTION_REFUSED
+REQ GET http://127.0.0.1:4010/api/tips
+FAILED http://127.0.0.1:4010/api/tips net::ERR_CONNECTION_REFUSED
+STATE fallback captured
+STATIC_PART_VISIBLE_WITH_API_STOPPED true
+SNAPSHOT_ITEMS_IN_FALLBACK 3
+FALLBACK_TEXT LIVE BLOCK · FALLBACK The demo API is not reachable (Failed to fetch). The static part of this page still works; the block below comes from the snapshot captured while next build ran. Snapshot source: demo-api · captured 2026-12-15T05:12:11.163Z · 3 title(s) S
+PAGE_TITLE Jamstack · static file plus live API
+PAGE_URL http://127.0.0.1:3101/jamstack/

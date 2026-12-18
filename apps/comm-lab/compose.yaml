@@ -1,0 +1,16 @@
+services:
+  graphql:
+    build:
+      context: .
+      args: {MODULE: graphql}
+    ports: ["127.0.0.1:8090:8090"]
+  grpc:
+    build:
+      context: .
+      args: {MODULE: grpc}
+    ports: ["127.0.0.1:9090:9090"]
+  soap:
+    build:
+      context: .
+      args: {MODULE: soap}
+    ports: ["127.0.0.1:8091:8091"]

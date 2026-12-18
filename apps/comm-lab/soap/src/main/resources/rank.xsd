@@ -1,0 +1,13 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:skillcheck:rank:v1"
+           elementFormDefault="qualified">
+  <xs:element name="GetRankByScoreRequest">
+    <xs:complexType><xs:sequence>
+      <xs:element name="score" type="xs:int"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="GetRankByScoreResponse">
+    <xs:complexType><xs:sequence>
+      <xs:element name="rank" type="xs:string"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+</xs:schema>

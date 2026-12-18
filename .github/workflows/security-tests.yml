@@ -1,0 +1,45 @@
+name: Security tests
+on:
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Start the disposable stack and wait for health
+        id: stack
+        # Writes random DEV values to tests/security/.env. No repository secret is used.
+        run: node tests/security/stack.mjs up
+      - name: Show container logs when the stack does not start
+        if: failure() && steps.stack.outcome == 'failure'
+        run: node tests/security/stack.mjs logs
+      - name: Run the security suite
+        # Recorded incidents are marked todo with their SK-501 ID. Any other failure fails the job.
+        run: |
+          mkdir -p tests/security/results
+          node --env-file=tests/security/.env --test --test-concurrency=1 \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=spec --test-reporter-destination=tests/security/results/output.txt \
+            --test-reporter=junit --test-reporter-destination=tests/security/results/junit.xml \
+            "tests/security/*.test.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.stack.outcome == 'success'
+        with:
+          name: security-tests-${{ github.sha }}
+          path: tests/security/results/
+          if-no-files-found: error
+      - name: Remove the disposable stack and volumes
+        if: always()
+        run: node tests/security/stack.mjs down

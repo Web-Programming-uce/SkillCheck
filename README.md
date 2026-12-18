@@ -2,7 +2,17 @@
 
 ## Project overview
 
-SkillCheck is a Universidad Central del Ecuador project for practicing oral communication. It is designed for students preparing presentations and job seekers preparing interviews. Sprint 2 provides the foundation for delivering the same challenge catalog across web, Android and Windows.
+SkillCheck is a Universidad Central del Ecuador project for practicing oral communication. It is designed for students preparing presentations and job seekers preparing interviews. The current development baseline includes authenticated practice, consent and recording, attempt history, a dashboard and challenge administration. Scoring uses synthetic transcription and deterministic rules. Real speech evaluation and packaged client acceptance remain open.
+
+## Sprint 4 · 14–18 December 2026
+
+Start with the [R01–R26 ledger](docs/requirements/SkillCheck_Master_Specification.md#135-week-4-requirement-ledger), [university matrix](docs/requirements/university-compliance-matrix.md) and [story evidence convention](docs/sprint-4/evidence/README.md). The [Next.js rendering lab](apps/rendering-lab/README.md) demonstrates the five rendering modes independently of the React product. [Native evidence](docs/sprint-4/evidence/SK-408.md) covers Windows DEV with synthetic input and an Android microphone probe. Authenticated Android and live QA remain pending. Follow the [QA runbook](docs/workflow/QA_RUNBOOK.md) before reporting deployment or platform parity.
+
+The [communication lab](apps/comm-lab/README.md) demonstrates GraphQL, gRPC and SOAP. Run `mvn -f apps/comm-lab/pom.xml verify` with Java 21. If Windows reports an invalid proto directory, use a checkout path without accented characters.
+
+See the [test report](docs/testing/test-report.md) for CI artifacts and the [lab checks](docs/sprint-4/evidence/SK-506.md) for API availability scenarios. The [Astro site](docs/sprint-4/evidence/SK-303.md) builds four public pages. The [Wasm audio preview](docs/sprint-4/evidence/SK-304.md) has Chromium and Windows benchmarks. [Premium](docs/sprint-4/evidence/SK-302.md) and [monitoring](docs/sprint-4/evidence/SK-503.md) still need external provider verification.
+
+Use Node 24, pnpm 12.25.1 and Java 21. Run `pnpm install --frozen-lockfile`, `pnpm check` and `python3 scripts/check_repository.py`. The desktop check requires Cargo.
 
 ## Problem statement
 
@@ -23,14 +33,14 @@ Learners need repeatable speaking exercises with a consistent time limit and cle
 
 | Area | Status in the integration branch |
 | --- | --- |
-| Java backend | Core catalog, replica identity, PostgreSQL schema and Flyway seed data are implemented. |
+| Java backend | Core handles challenges, attempts, audio upload, demo evaluation and owned results with PostgreSQL and Flyway. |
 | Service topology | Reactive Spring Cloud Gateway, Nginx round-robin, two core containers and persistent PostgreSQL are defined in Compose. |
-| Web | The shared React app displays the Spanish catalog through Gateway. The demo launcher builds the Nginx web image and checks its same-origin API. |
+| Web | The React client integrates the catalog, sessions, consent, recording, results, history and administration. The demo launcher builds the Nginx web image and checks its same-origin API. |
 | Android | The Capacitor project consumes the shared React build. APK and device connectivity evidence is collected per candidate. |
 | Windows | The Tauri wrapper builds and packages the shared React app. Executable and connectivity evidence is collected per candidate. |
 | Release | CI and reviewed Docker Hub publication workflows are versioned. Registry publication, EC2 deployment and QA approval require their own evidence. |
 
-The [Master Specification](docs/requirements/SkillCheck_Master_Specification.md) retains R01–R26 and tracks the optional SSR/SSG/ISR/CSR item separately. Sprint 2 demonstrates the catalog and delivery foundation. Recording, scoring, identity, payments, AI, RAG and the full datastore architecture remain future work.
+The [Master Specification](docs/requirements/SkillCheck_Master_Specification.md) retains R01–R26 and tracks the optional SSR/SSG/ISR/CSR item separately. The Sprint 3 integration includes OIDC, recording, synthetic scoring and a test billing receiver. End-to-end Checkout, live AI, private retrieval and application use of all four stores still need evidence.
 
 ## Quick start
 
@@ -210,5 +220,7 @@ DEV binds ports to loopback. Cloud configurations keep internal services and the
 Track work and review evidence in [Jira](https://uce-group-webprogramming.atlassian.net/browse/WP-90), the [Confluence Master](https://uce-group-webprogramming.atlassian.net/wiki/spaces/WPS/pages/295265) and the [Sprint 2 guide](https://uce-group-webprogramming.atlassian.net/wiki/spaces/WPS/pages/1015828). SDD means **Spec-Driven Development**. ODD means **Organic Driven Development**.
 
 ## Known limitations and roadmap
+
+For the Sprint 3 candidate, see the [QA integration runbook](docs/workflow/SPRINT3_QA_INTEGRATION.md) for OIDC environment inputs, PostgreSQL upgrade controls and separate mocked and real-stack evidence.
 
 Verify the integrated Docker build, Android APK and Windows executable against the approved gateway, then publish and deploy the reviewed QA candidate. Production acceptance, multi-host availability and the remaining R01–R26 capabilities need separate implementation and evidence.

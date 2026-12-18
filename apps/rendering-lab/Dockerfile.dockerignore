@@ -1,0 +1,27 @@
+# The lab image is built from the repository root; keep the context small.
+**
+!package.json
+!pnpm-workspace.yaml
+!pnpm-lock.yaml
+!apps/
+!apps/rendering-lab/
+!apps/rendering-lab/**
+!apps/web/
+!apps/web/package.json
+!apps/mobile/
+!apps/mobile/package.json
+!apps/desktop/
+!apps/desktop/package.json
+!apps/ui-labs/
+!apps/ui-labs/package.json
+!packages/
+!packages/ui/
+!packages/ui/package.json
+!packages/shared/
+!packages/shared/package.json
+!tests/
+!tests/package.json
+
+apps/rendering-lab/node_modules/
+apps/rendering-lab/.next/
+apps/rendering-lab/out/

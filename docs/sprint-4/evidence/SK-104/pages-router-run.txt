@@ -1,0 +1,10 @@
+Browser run for the Pages Router route /legacy/gssp
+Generated at 2026-12-15T05:12:29.860Z
+Screenshots: legacy-gssp-server.png (next start :3100), legacy-gssp-export.png (python :3101)
+RES 200 http://127.0.0.1:3100/legacy/gssp
+SERVER_BUILD captured
+USER_AGENT_ROW User-Agent playwright-legacy-probe
+TIPS_ROW Tips in the demo API 3
+RES 200 http://127.0.0.1:3101/legacy/gssp/
+EXPORT_BUILD captured
+EXPORT_STUB_TEXT not available in a static export

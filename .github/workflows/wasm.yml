@@ -1,0 +1,53 @@
+name: Audio WebAssembly
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - "packages/audio-wasm/**"
+      - "apps/web/audio-wasm-assets.ts"
+      - "apps/web/src/features/recording/**"
+      - "tests/wasm/**"
+      - ".github/workflows/wasm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audio-wasm:
+    # Playwright 1.58.2 does not support Ubuntu 26.04 yet.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          targets: wasm32-unknown-unknown
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cargo test --locked --manifest-path packages/audio-wasm/Cargo.toml
+      - run: cargo install wasm-pack --version 0.15.1 --locked
+      - run: pnpm --filter @skillcheck/audio-wasm build:wasm
+      - run: pnpm --filter @skillcheck/audio-wasm test
+      - run: pnpm --filter @skillcheck/audio-wasm test:parity
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-wasm-client
+          path: |
+            packages/audio-wasm/generated/audio_wasm.js
+            packages/audio-wasm/generated/audio_wasm_bg.wasm
+          if-no-files-found: error
+      - run: pnpm --filter @skillcheck/tests exec playwright install --with-deps chromium
+      - shell: bash
+        run: |
+          pnpm --filter @skillcheck/web exec vite build ../../packages/audio-wasm/benchmark --base ./ --outDir "${RUNNER_TEMP}/audio-benchmark"
+          node tests/wasm/benchmark.mjs "${RUNNER_TEMP}/audio-benchmark" | tee "${RUNNER_TEMP}/audio-benchmark.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chromium-audio-benchmark
+          path: ${{ runner.temp }}/audio-benchmark.json
+          if-no-files-found: error

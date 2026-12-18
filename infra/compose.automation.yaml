@@ -1,0 +1,18 @@
+# Standalone automation overlay (WP-147). Local only; not part of the normal deployment.
+name: skillcheck-automation
+services:
+  n8n:
+    image: n8nio/n8n:3.6.6
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      # Prints the Code node's delivery-status line in the container log.
+      CODE_ENABLE_STDOUT: "true"
+      SKILLCHECK_N8N_WEBHOOK_SECRET: ${SKILLCHECK_N8N_WEBHOOK_SECRET:?Set it}
+    volumes:
+      - n8n-data:/home/node/.n8n
+volumes:
+  n8n-data:

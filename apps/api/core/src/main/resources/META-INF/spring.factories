@@ -1,0 +1,1 @@
+org.springframework.boot.env.EnvironmentPostProcessor=ec.edu.uce.skillcheck.core.observability.MonitoringEnvironment

@@ -13,8 +13,36 @@
 !apps/web/index.html
 !apps/web/tsconfig.json
 !apps/web/vite.config.ts
+!apps/web/build-environment.ts
+!apps/web/theme-startup.ts
+!apps/web/android-content-policy.ts
+!apps/web/sentry-config.ts
+!apps/web/audio-wasm-assets.ts
 !apps/web/src/
 !apps/web/src/**
+!apps/rendering-lab/
+!apps/rendering-lab/package.json
 !infra/
 !infra/nginx/
 !infra/nginx/web.conf
+!infra/nginx/15-skillcheck-config.sh
+
+# Shared UI package required by the web application.
+!packages/
+!packages/audio-wasm/
+!packages/audio-wasm/package.json
+!packages/audio-wasm/Cargo.toml
+!packages/audio-wasm/Cargo.lock
+!packages/audio-wasm/src/
+!packages/audio-wasm/src/**
+!packages/ui/
+!packages/ui/**
+packages/ui/node_modules/
+packages/ui/dist/
+packages/ui/coverage/
+
+# Shared resources consumed by product routes.
+!packages/shared/
+!packages/shared/package.json
+!packages/shared/src/
+!packages/shared/src/**

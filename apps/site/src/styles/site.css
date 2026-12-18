@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "@skillcheck/ui/tailwind-theme.css";
+@import "@skillcheck/ui/fonts.css";
+
+@layer base {
+  body {
+    @apply bg-ui-background font-ui text-ui-text leading-ui-body;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-ui-focus;
+  }
+}
+
+@layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
+  }
+
+  .page-heading {
+    @apply max-w-3xl text-[clamp(2.3rem,6vw,4.75rem)] leading-[1.04] font-ui-bold tracking-[-0.05em] wrap-anywhere;
+  }
+
+  .primary-link {
+    @apply inline-flex min-h-ui-target items-center gap-3 rounded-ui-md bg-ui-primary px-5 py-3 font-ui-semibold text-ui-on-primary hover:bg-ui-primary-hover;
+  }
+
+  .text-link {
+    @apply inline-flex min-h-ui-target items-center font-ui-semibold text-ui-link underline underline-offset-4;
+  }
+
+  .site-card {
+    @apply rounded-ui-lg border border-ui-divider bg-ui-surface p-5 md:p-8;
+  }
+
+  .brand-mark {
+    @apply inline-grid size-8 shrink-0 place-items-center rounded-ui-md bg-ui-primary text-ui-on-primary;
+  }
+
+  .brand-mark::before {
+    content: "";
+    @apply mb-1 h-[7px] w-[13px] -rotate-45 border-b-[2.5px] border-l-[2.5px] border-current;
+  }
+}
