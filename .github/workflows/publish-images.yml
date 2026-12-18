@@ -29,9 +29,12 @@ jobs:
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
           pr=$(gh api "repos/$repo/commits/$GITHUB_SHA/pulls" | jq -r --arg sha "$GITHUB_SHA" '
-            [.[] | select(.merge_commit_sha == $sha and .merged_at != null and .base.ref == "qa" and .head.ref == "develop")
+            [.[] | select(.merge_commit_sha == $sha and .merged_at != null and .base.ref == "qa")
             | select(.head.repo.full_name == .base.repo.full_name)][0].number // empty')
-          test -n "$pr"
+          if [[ -z "$pr" ]]; then
+            echo "No merged, same-repository pull request into qa found for $GITHUB_SHA" >&2
+            exit 1
+          fi
           IFS=$'\t' read -r author head < <(gh api "repos/$repo/pulls/$pr" --jq '[.user.login, .head.sha] | @tsv')
           gh api --paginate "repos/$repo/pulls/$pr/reviews" | jq -e -s --arg author "$author" --arg head "$head" '
             add | map(select(.user.login != $author and (.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED")))
