@@ -1,6 +1,7 @@
 import { test,expect } from '@playwright/test';
-import { attempt,login } from '../fixtures/api';
+import { attempt,login,mockCatalog } from '../fixtures/api';
 test('history requests the next page', async ({page}) => {
+  await mockCatalog(page);
   await login(page);
   await page.route(/\/api\/v1\/attempts(?:\?|$)/, route => {
     const params = new URL(route.request().url()).searchParams;
@@ -13,6 +14,12 @@ test('history requests the next page', async ({page}) => {
   });
   await page.goto('/#/historial');
   await expect(page.getByRole('heading',{name:'Historial'})).toBeVisible();
+  const first = page.getByRole('link', {name: /^Intento 1 · Preséntate/});
+  const second = page.getByRole('link', {name: /^Intento 2 · Preséntate/});
+  await expect(first).toHaveAttribute('href', /000000000000$/);
+  await expect(second).toHaveAttribute('href', /000000000001$/);
+  await expect(page.getByRole('navigation', {name:'Navegación principal'}).getByRole('link', {name:'Historial'}))
+    .toHaveAttribute('aria-current', 'page');
   const nav = page.getByRole('navigation',{name:'Paginación'});
   await Promise.all([page.waitForResponse(r => new URL(r.url()).searchParams.get('page')==='1'
     && r.url().includes('/api/v1/attempts')), nav.getByRole('button',{name:'Siguiente'}).click()]);

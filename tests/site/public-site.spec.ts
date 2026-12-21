@@ -8,7 +8,7 @@ const pages = [
   { href: "/documentacion/", name: "Documentación", heading: "Documentación pública" },
 ];
 
-for (const width of [360, 768, 1280]) {
+for (const width of [360, 390, 768, 1024, 1280, 1920]) {
   test(`navigation, two themes and accessibility at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: "light" });

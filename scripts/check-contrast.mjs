@@ -4,12 +4,14 @@ const stylesheet = readFileSync(new URL("../packages/ui/tokens.css", import.meta
 const surfaces = ["background", "surface", "surface-raised"];
 const primaryStates = ["primary", "primary-hover", "primary-active"];
 const dangerStates = ["danger", "danger-hover", "danger-active"];
+const heroStops = ["hero-start", "hero-middle", "hero-end"];
 const ranks = ["bronze", "silver", "gold", "platinum", "diamond"];
 const textOnSurfaces = ["text", "text-muted", "link", "success-text", "accent-text", "danger-text"];
 const indicatorsOnSurfaces = ["control-border", "focus", "success", ...primaryStates, ...dangerStates];
 
 const textPairs = [
   ...textOnSurfaces.flatMap((role) => surfaces.map((surface) => [role, surface])),
+  ...["hero-text", "hero-text-muted"].flatMap((role) => heroStops.map((stop) => [role, stop])),
   ...primaryStates.map((state) => ["on-primary", state]),
   ...dangerStates.map((state) => ["on-danger", state]),
   ...ranks.map((rank) => ["on-rank", `rank-${rank}`]),

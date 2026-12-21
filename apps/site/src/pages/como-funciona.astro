@@ -12,7 +12,7 @@ const steps = [
     <p class="mt-5 max-w-xl text-ui-lg text-ui-text-muted">Una práctica breve te permite trabajar una situación concreta y saber en qué enfocarte la próxima vez.</p>
     <ol class="mt-8 grid gap-4 md:grid-cols-3">
       {steps.map(({ title, text }, index) => (
-        <li class="site-card">
+        <li class="sc-ui-card md:p-ui-xl">
           <p class="mb-4 text-ui-link font-ui-semibold">Paso {index + 1}</p>
           <h2 class="text-xl font-ui-bold">{title}</h2>
           <p class="mt-2 text-ui-text-muted">{text}</p>
@@ -20,8 +20,8 @@ const steps = [
       ))}
     </ol>
     <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2">
-      <a class="primary-link" href="/planes/">Explorar planes <span aria-hidden="true">→</span></a>
-      <a class="text-link" href="/documentacion/">Leer la guía de uso</a>
+      <a class="sc-ui-button" href="/planes/">Explorar planes <span aria-hidden="true">→</span></a>
+      <a class="sc-ui-text-link" href="/documentacion/">Leer la guía de uso</a>
     </div>
   </section>
 </SiteLayout>

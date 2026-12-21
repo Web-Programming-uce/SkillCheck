@@ -3,6 +3,8 @@ import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Button, Card, TextField } from "@skillcheck/ui";
+import { Notice, PageHeader } from "../../shared/components/PageElements";
 import { loginSchema, registrationSchema } from "./schemas";
 import { mockAuth } from "./AuthProvider";
 import { NativeLoginCancelled } from "./NativeOidcClient";
@@ -58,30 +60,33 @@ export function LoginPage({ registration = false }: { registration?: boolean }) 
 
   const title = registration ? "Crear cuenta" : "Iniciar sesión";
 
-  return <section className="py-8">
-    <h1>{title}</h1>
-    {!client && <p role="status">La autenticación no está disponible.</p>}
-    {client?.cancelLogin && redirecting && <div>
-      <p role="status">Completa la autenticación en tu navegador.</p>
-      <button type="button" onClick={() => void client.cancelLogin?.()}>Cancelar inicio de sesión</button>
-    </div>}
-    <form noValidate onSubmit={mockAuth ? handleSubmit(submit) : (event) => {
-      event.preventDefault();
-      void submit();
-    }}>
-      {mockAuth && fields.filter(([name]) => registration || name === "email" || name === "password")
-        .map(([name, label, type, autocomplete]) => <div key={name}>
-          <label htmlFor={name}>{label}</label>
-          <input id={name} type={type} autoComplete={registration && name === "password" ? "new-password" : autocomplete}
-            aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? name + "-error" : undefined}
-            {...register(name)} />
-          {errors[name] && <p id={name + "-error"} role="alert">{errors[name]?.message}</p>}
-        </div>)}
-      {errors.root && <p role="alert">{errors.root.message}</p>}
-      <button className="button button-primary" disabled={!client || isSubmitting || redirecting}>{title}</button>
-    </form>
-    <Link to={registration ? "/login" : "/registro"} state={{ destination }}>
-      {registration ? "Iniciar sesión" : "Crear cuenta"}
-    </Link>
+  return <section className="mx-auto max-w-lg">
+    <Card className="grid gap-ui-lg p-ui-lg sm:p-ui-xl">
+      <PageHeader title={title} description={mockAuth ? undefined :
+        "Continuarás en el portal de acceso de SkillCheck."} />
+      {!client && <Notice tone="warning">La autenticación no está disponible.</Notice>}
+      {client?.cancelLogin && redirecting && <Notice>
+        <p>Completa la autenticación en tu navegador.</p>
+        <Button className="justify-self-start" variant="secondary" type="button"
+          onClick={() => void client.cancelLogin?.()}>Cancelar inicio de sesión</Button>
+      </Notice>}
+      <form className="grid gap-ui-md" noValidate onSubmit={mockAuth ? handleSubmit(submit) : (event) => {
+        event.preventDefault();
+        void submit();
+      }}>
+        {mockAuth && fields.filter(([name]) => registration || name === "email" || name === "password")
+          .map(([name, label, type, autocomplete]) => <TextField key={name} label={label} id={name} type={type}
+            autoComplete={registration && name === "password" ? "new-password" : autocomplete}
+            error={errors[name]?.message} {...register(name)} />)}
+        {errors.root && <Notice tone="error">{errors.root.message}</Notice>}
+        <Button type="submit" loading={isSubmitting || redirecting} disabled={!client || isSubmitting || redirecting}>{title}</Button>
+      </form>
+      <div className="flex flex-wrap items-center gap-x-ui-sm border-t border-ui-divider pt-ui-sm text-ui-sm">
+        <span className="text-ui-text-muted">{registration ? "¿Ya tienes cuenta?" : "¿Aún no tienes cuenta?"}</span>
+        <Link className="sc-ui-text-link" to={registration ? "/login" : "/registro"} state={{ destination }}>
+          {registration ? "Iniciar sesión" : "Crear cuenta"}
+        </Link>
+      </div>
+    </Card>
   </section>;
 }

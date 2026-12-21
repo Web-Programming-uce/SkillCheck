@@ -6,9 +6,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import ec.edu.uce.skillcheck.core.error.DuplicateChallengeException;
+import ec.edu.uce.skillcheck.core.error.InvalidRequestException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,22 @@ class ChallengeServiceTest {
 
         assertThat(result).containsExactly(new ChallengeResponse(
                 "intro", "Title", "Description", "ES", 60, Difficulty.EASY, Objective.PRESENTATION, true));
+    }
+
+    @Test
+    void rejectsNonPrintableSearchTextBeforeQueryingTheCatalog() {
+        assertThatThrownBy(() -> service.search("talk" + (char) 7, "ES", null, null, 0, 10, "title,asc"))
+                .isInstanceOf(InvalidRequestException.class);
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void rejectsInvalidSortShapeBeforeQueryingTheCatalog() {
+        for (String sort : List.of("title,", "title,asc,extra", ",")) {
+            assertThatThrownBy(() -> service.search(null, null, null, null, 0, 10, sort))
+                    .isInstanceOf(InvalidRequestException.class);
+        }
+        verifyNoInteractions(repository);
     }
 
     @Test

@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Checkbox, Select, TextField } from "@skillcheck/ui";
+import { Badge, Button, Card, Checkbox, Select, TextField } from "@skillcheck/ui";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { ApiClientError, apiFetch } from "../../shared/api/http";
 import { preferencesSchema } from "./schemas";
+import { LoadingState, Notice, PageHeader, RetryState, sectionTitleClass } from "../../shared/components/PageElements";
 
 type Preferences = z.infer<typeof preferencesSchema>;
 interface Profile {
@@ -24,16 +25,11 @@ export function ProfilePage() {
     queryFn: ({ signal }) => apiFetch<Profile>("/me", { auth: true, signal }),
   });
 
-  return <section className="grid max-w-lg gap-ui-md py-8">
-    <h1>Perfil</h1>
-    <Link className="inline-flex min-h-ui-target items-center justify-self-start font-ui-semibold text-ui-link underline underline-offset-4"
-      to="/premium">Ver Premium de prueba</Link>
-    {profile.isPending ? <p role="status">Cargando perfil…</p> : profile.data ?
+  return <section className="grid max-w-3xl gap-ui-lg">
+    <PageHeader title="Perfil" action={<Link className="sc-ui-text-link" to="/premium">Ver Premium de prueba</Link>} />
+    {profile.isPending ? <LoadingState>Cargando perfil…</LoadingState> : profile.data ?
       <PreferencesForm profile={profile.data} /> :
-      <div>
-        <p role="alert">No pudimos cargar tu perfil.</p>
-        <Button variant="secondary" onClick={() => void profile.refetch()}>Reintentar</Button>
-      </div>}
+      <RetryState message="No pudimos cargar tu perfil." retry={() => void profile.refetch()} />}
   </section>;
 }
 
@@ -62,9 +58,17 @@ function PreferencesForm({ profile }: { profile: Profile }) {
   });
 
   return <>
-    <p>{profile.displayName} · {profile.email}</p>
-    <p>Plan: {profile.entitlement}</p>
+    <Card className="flex flex-wrap items-start justify-between gap-ui-sm wrap-anywhere">
+      <div className="min-w-0">
+        <h2 className={sectionTitleClass}>{profile.displayName || "Mi cuenta"}</h2>
+        <p className="text-ui-text-muted">{profile.email}</p>
+      </div>
+      <Badge variant="info">Plan: {profile.entitlement === "DEMO_PREMIUM" ? "Premium de prueba" :
+        profile.entitlement === "FREE" ? "Gratis" : profile.entitlement}</Badge>
+    </Card>
+    <Card>
     <form className="grid gap-ui-md" noValidate onSubmit={handleSubmit((values) => { if (!save.isPending) save.mutate(values); })}>
+      <h2 className={sectionTitleClass}>Preferencias</h2>
       <Select label="Idioma preferido" {...register("preferredLanguage")} error={errors.preferredLanguage?.message}>
         <option value="ES">Español</option><option value="EN">Inglés</option>
       </Select>
@@ -73,8 +77,9 @@ function PreferencesForm({ profile }: { profile: Profile }) {
         {...register("audioRetentionDays", { valueAsNumber: true })} />
       <Checkbox label="Recibir informe semanal" {...register("weeklyReportOptIn")} error={errors.weeklyReportOptIn?.message} />
       <Button className="justify-self-start" type="submit" loading={save.isPending}>Guardar preferencias</Button>
-      {save.isError && !Object.keys(errors).length && <p role="alert">No pudimos guardar tus preferencias.</p>}
-      {save.isSuccess && <p role="status">Preferencias guardadas.</p>}
+      {save.isError && !Object.keys(errors).length && <Notice tone="error">No pudimos guardar tus preferencias.</Notice>}
+      {save.isSuccess && <Notice tone="success">Preferencias guardadas.</Notice>}
     </form>
+    </Card>
   </>;
 }

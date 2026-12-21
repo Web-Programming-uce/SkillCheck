@@ -1,57 +1,72 @@
-import { Button } from "@skillcheck/ui";
+import { Badge, Button, Card, Select, TextField } from "@skillcheck/ui";
 import { useState } from "react";
 import type { Challenge } from "../challenges/api";
 import { useAdminChallenges } from "./useAdminChallenges";
 import { ChallengeFormDialog } from "./ChallengeFormDialog";
 import { DeleteChallengeDialog } from "./DeleteChallengeDialog";
-import { difficulties } from "./challengeSchema";
+import { challengeOptionLabels, difficulties } from "./challengeSchema";
+import { EmptyState, LoadingState, PageHeader, Pagination, RetryState } from "../../shared/components/PageElements";
 
 type Dialog = { type: "edit"; challenge?: Challenge } | { type: "delete"; challenge: Challenge };
-const buttonFocusClass = "focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-offset-2";
 
 export function AdminChallengesPage() {
   const [filters, setFilters] = useState({ q: "", language: "", difficulty: "", page: 0 });
   const [search, setSearch] = useState("");
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const query = useAdminChallenges(filters);
-  return <section className="recording-page">
-    <h1>Administrar retos</h1>
-    <Button onClick={() => setDialog({ type: "edit" })}>Nuevo reto</Button>
-    <form className="flex flex-wrap items-center gap-3" onSubmit={(event) => {
-      event.preventDefault();
-      setFilters({ ...filters, q: search.trim(), page: 0 });
-    }}>
-      <label>Buscar retos <input className="admin-control" type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-      <Button className={buttonFocusClass} type="submit">Buscar</Button>
-      <label>Idioma <select className="admin-control" value={filters.language} onChange={(event) => setFilters({ ...filters, language: event.target.value, page: 0 })}>
-        <option value="">Todos</option><option value="ES">Español</option><option value="EN">Inglés</option>
-      </select></label>
-      <label>Dificultad <select className="admin-control" value={filters.difficulty} onChange={(event) => setFilters({ ...filters, difficulty: event.target.value, page: 0 })}>
-        <option value="">Todas</option>
-        {difficulties.map((value) => <option key={value} value={value}>{value}</option>)}
-      </select></label>
-    </form>
-    {query.isPending ? <p role="status">Cargando retos…</p> : query.isError ?
-      <p role="alert">No pudimos cargar los retos. <button onClick={() => void query.refetch()}>Reintentar</button></p> :
-      !query.data.content.length ? <p>No hay retos para estos filtros.</p> :
-      <div className="max-w-full overflow-x-auto">
-        <table aria-label="Retos" className="w-full border-collapse [&_:is(th,td)]:border-b [&_:is(th,td)]:border-ui-divider
-          [&_:is(th,td)]:p-2 [&_:is(th,td)]:text-start [&_td_button]:m-[.15rem]">
-          <thead><tr><th scope="col">Título</th><th scope="col">Idioma</th><th scope="col">Dificultad</th><th scope="col">Acciones</th></tr></thead>
-          <tbody>{query.data.content.map((challenge) => <tr key={challenge.id}>
-            <th scope="row">{challenge.title}</th><td>{challenge.language}</td><td>{challenge.difficulty}</td>
-            <td><Button variant="secondary" onClick={() => setDialog({ type: "edit", challenge })}>Editar</Button>
-              <Button variant="danger" onClick={() => setDialog({ type: "delete", challenge })}>Desactivar</Button></td>
-          </tr>)}</tbody>
+  return <section className="grid gap-ui-lg">
+    <PageHeader title="Administrar retos" action={<Button onClick={() => setDialog({ type: "edit" })}>Nuevo reto</Button>} />
+    <Card>
+      <form className="grid items-end gap-ui-md sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1fr_1fr]" onSubmit={(event) => {
+        event.preventDefault();
+        setFilters({ ...filters, q: search.trim(), page: 0 });
+      }}>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-ui-sm sm:col-span-2 lg:col-span-1">
+          <TextField label="Buscar retos" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+          <Button variant="secondary" type="submit">Buscar</Button>
+        </div>
+        <Select label="Idioma" value={filters.language} onChange={(event) => setFilters({ ...filters, language: event.target.value, page: 0 })}>
+          <option value="">Todos</option><option value="ES">Español</option><option value="EN">Inglés</option>
+        </Select>
+        <Select label="Dificultad" value={filters.difficulty} onChange={(event) => setFilters({ ...filters, difficulty: event.target.value, page: 0 })}>
+          <option value="">Todas</option>
+          {difficulties.map((value) => <option key={value} value={value}>{challengeOptionLabels[value]}</option>)}
+        </Select>
+      </form>
+    </Card>
+    {query.isPending ? <LoadingState>Cargando retos…</LoadingState> : query.isError ?
+      <RetryState message="No pudimos cargar los retos." retry={() => void query.refetch()} /> :
+      !query.data.content.length ? <EmptyState title="No hay retos para estos filtros." /> :
+      <Card className="p-ui-sm sm:p-ui-md">
+        <table aria-label="Retos" aria-busy={query.isPlaceholderData} className="w-full border-collapse text-ui-sm
+          [&_:is(th,td)]:px-ui-xs [&_:is(th,td)]:py-ui-sm [&_:is(th,td)]:text-start
+          [&_thead]:bg-ui-surface-raised [&_tbody_tr+tr]:border-t [&_tbody_tr+tr]:border-ui-divider">
+          <thead><tr><th scope="col">Título</th><th scope="col">Detalles</th><th scope="col">Acciones</th></tr></thead>
+          <tbody>{query.data.content.map((challenge) => {
+            const titleId = `admin-challenge-${challenge.id}`;
+            const difficulty = difficulties.find((value) => value === challenge.difficulty);
+            return <tr key={challenge.id}>
+              <th scope="row" id={titleId} className="wrap-anywhere">{challenge.title}</th>
+              <td><div className="flex flex-col items-start gap-ui-xs md:flex-row md:flex-wrap md:items-center">
+                <span className="text-ui-text-muted">
+                  <span aria-hidden="true">{challenge.language}</span>
+                  <span className="sr-only">{challengeOptionLabels[challenge.language]}</span>
+                </span>
+                <Badge className="max-sm:p-0 max-sm:bg-transparent">
+                  {difficulty ? challengeOptionLabels[difficulty] : challenge.difficulty}
+                </Badge>
+              </div></td>
+              <td><div className="flex flex-wrap gap-ui-xs">
+                <Button size="sm" variant="secondary" aria-describedby={titleId} onClick={() => setDialog({ type: "edit", challenge })}>Editar</Button>
+                <Button size="sm" variant="ghost" className="text-ui-danger-text" aria-describedby={titleId}
+                  onClick={() => setDialog({ type: "delete", challenge })}>Desactivar</Button>
+              </div></td>
+            </tr>;
+          })}</tbody>
         </table>
-      </div>}
-    <nav className="flex flex-wrap items-center gap-3" aria-label="Paginación">
-      <Button className={buttonFocusClass} variant="secondary" disabled={filters.page === 0 || query.isPlaceholderData}
-        onClick={() => setFilters({ ...filters, page: filters.page - 1 })}>Anterior</Button>
-      <span>Página {filters.page + 1}</span>
-      <Button className={buttonFocusClass} variant="secondary" disabled={!query.data || query.isPlaceholderData || filters.page + 1 >= query.data.totalPages}
-        onClick={() => setFilters({ ...filters, page: filters.page + 1 })}>Siguiente</Button>
-    </nav>
+      </Card>}
+    <Pagination page={filters.page} totalPages={query.data?.totalPages} busy={query.isFetching}
+      onChange={(page) => setFilters({ ...filters, page })} />
     {dialog?.type === "edit" && <ChallengeFormDialog challenge={dialog.challenge} close={() => setDialog(null)} />}
     {dialog?.type === "delete" && <DeleteChallengeDialog challenge={dialog.challenge} close={() => setDialog(null)} />}
   </section>;

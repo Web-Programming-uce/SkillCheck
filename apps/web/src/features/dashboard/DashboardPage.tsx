@@ -1,9 +1,11 @@
-import { Button, Card, Skeleton } from "@skillcheck/ui";
+import { Card, Select } from "@skillcheck/ui";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "../auth/authStore";
 import { apiFetch } from "../../shared/api/http";
 import { Sparkline, type ScorePoint } from "./Sparkline";
+import { statusLabels, type AttemptStatus } from "../attempts/api";
+import { LoadingState, MetricCard, metricGridClass, PageHeader, RetryState, sectionTitleClass } from "../../shared/components/PageElements";
 
 interface Summary {
   attemptsTotal: number;
@@ -22,31 +24,36 @@ interface AdminSummary {
   avgScoreByLanguage: Record<string, number | null>;
 }
 
+const languageScoreFormat = new Intl.NumberFormat("es", { maximumFractionDigits: 2 });
+
 function PersonalSummary() {
   const query = useQuery({
     queryKey: ["dashboard", "personal"],
     queryFn: ({ signal }) => apiFetch<Summary>("/dashboard/summary", { auth: true, signal }),
     meta: { inlineError: true },
   });
-  if (query.isPending) return <><p role="status">Cargando panel…</p><Skeleton /></>;
-  if (query.isError) return <p role="alert">No pudimos cargar el panel. <Button onClick={() => void query.refetch()}>Reintentar</Button></p>;
+  if (query.isPending) return <LoadingState>Cargando panel…</LoadingState>;
+  if (query.isError) return <RetryState message="No pudimos cargar el panel." retry={() => void query.refetch()} />;
   const data = query.data;
   return <>
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 [&_dd]:text-[1.5rem] [&_dd]:font-bold">
-      <Card><dt>Intentos</dt><dd>{data.attemptsTotal}</dd></Card>
-      <Card><dt>Intentos en los últimos 7 días</dt><dd>{data.attemptsLast7Days}</dd></Card>
-      <Card><dt>Puntaje promedio</dt><dd>{data.averageScore ?? "No disponible"}</dd></Card>
-      <Card><dt>Mejor puntaje</dt><dd>{data.bestScore ?? "No disponible"}</dd></Card>
-      <Card><dt>Rango actual</dt><dd>{data.currentRank ?? "No disponible"}</dd></Card>
+    <dl className={metricGridClass}>
+      <MetricCard label="Intentos">{data.attemptsTotal}</MetricCard>
+      <MetricCard label="Intentos en los últimos 7 días">{data.attemptsLast7Days}</MetricCard>
+      <MetricCard label="Puntaje promedio">{data.averageScore ?? "No disponible"}</MetricCard>
+      <MetricCard label="Mejor puntaje">{data.bestScore ?? "No disponible"}</MetricCard>
+      <MetricCard label="Rango actual">{data.currentRank ?? "No disponible"}</MetricCard>
     </dl>
-    <Card><h2>Progresión de puntajes</h2>{data.scoreByDay.length ?
-      <Sparkline points={data.scoreByDay} /> : <p>Todavía no hay evaluaciones con puntaje</p>}</Card>
-    <Card><h2>Muletillas por cada 100 palabras</h2>
-      {data.fillersPer100ByLanguage?.length ? <table aria-label="Muletillas por idioma">
+    <Card className="grid gap-ui-sm"><h2 className={sectionTitleClass}>Progresión de puntajes</h2>
+      {data.scoreByDay.some(({ avg }) => avg !== null) ?
+        <Sparkline points={data.scoreByDay} /> : <p className="text-ui-text-muted">Todavía no hay evaluaciones con puntaje.</p>}
+    </Card>
+    <Card className="grid gap-ui-sm"><h2 className={sectionTitleClass}>Muletillas por cada 100 palabras</h2>
+      {data.fillersPer100ByLanguage?.length ? <table aria-label="Muletillas por idioma"
+        className="w-full border-collapse text-start [&_:is(th,td)]:border-b [&_:is(th,td)]:border-ui-divider [&_:is(th,td)]:py-ui-sm [&_:is(th,td)]:text-start">
         <thead><tr><th scope="col">Idioma</th><th scope="col">Promedio</th></tr></thead>
         <tbody>{data.fillersPer100ByLanguage.map(({ language, value }) =>
-          <tr key={language}><th scope="row">{language}</th><td>{value ?? "No disponible"}</td></tr>)}</tbody>
-      </table> : <p>No disponible</p>}
+          <tr key={language}><th scope="row">{language === "ES" ? "Español" : language === "EN" ? "Inglés" : language}</th><td>{value ?? "No disponible"}</td></tr>)}</tbody>
+      </table> : <p className="text-ui-text-muted">No disponible</p>}
     </Card>
   </>;
 }
@@ -57,30 +64,47 @@ function AggregateSummary() {
     queryFn: ({ signal }) => apiFetch<AdminSummary>("/admin/dashboard/summary", { auth: true, signal }),
     meta: { inlineError: true },
   });
-  if (query.isPending) return <p role="status">Cargando panel…</p>;
-  if (query.isError) return <p role="alert">No pudimos cargar el panel. <Button onClick={() => void query.refetch()}>Reintentar</Button></p>;
-  return <Card>
-    <h2>Resumen de la plataforma</h2>
-    <dl>
-      <dt>Usuarios</dt><dd>{query.data.usersTotal}</dd>
-      <dt>Intentos</dt><dd>{query.data.attemptsTotal}</dd>
-      {Object.entries(query.data.attemptsByStatus).map(([status, count]) =>
-        <div key={status}><dt>{status}</dt><dd>{count}</dd></div>)}
-      {Object.entries(query.data.avgScoreByLanguage).map(([language, score]) =>
-        <div key={language}><dt>Puntaje promedio · {language}</dt><dd>{score ?? "No disponible"}</dd></div>)}
+  if (query.isPending) return <LoadingState>Cargando panel…</LoadingState>;
+  if (query.isError) return <RetryState message="No pudimos cargar el panel." retry={() => void query.refetch()} />;
+  return <>
+    <h2 className={sectionTitleClass}>Resumen de la plataforma</h2>
+    <dl className={metricGridClass}>
+      <MetricCard label="Usuarios">{query.data.usersTotal}</MetricCard>
+      <MetricCard label="Intentos">{query.data.attemptsTotal}</MetricCard>
     </dl>
-  </Card>;
+    <div className="grid gap-ui-md md:grid-cols-2">
+      <Card className="grid content-start gap-ui-sm">
+        <h3 className={sectionTitleClass}>Intentos por estado</h3>
+        <dl className="grid gap-ui-xs">
+          {Object.entries(query.data.attemptsByStatus).map(([status, count]) =>
+            <div className="flex items-center justify-between gap-ui-sm border-b border-ui-divider py-ui-xs" key={status}>
+              <dt>{statusLabels[status as AttemptStatus] ?? status}</dt><dd className="font-ui-semibold tabular-nums">{count}</dd>
+            </div>)}
+        </dl>
+      </Card>
+      <Card className="grid content-start gap-ui-sm">
+        <h3 className={sectionTitleClass}>Puntaje por idioma</h3>
+        <dl className="grid gap-ui-xs">
+          {Object.entries(query.data.avgScoreByLanguage).map(([language, score]) =>
+            <div className="flex items-center justify-between gap-ui-sm border-b border-ui-divider py-ui-xs" key={language}>
+              <dt>{language === "ES" ? "Español" : language === "EN" ? "Inglés" : language}</dt>
+              <dd className="font-ui-semibold tabular-nums">{score == null ? "No disponible" : languageScoreFormat.format(score)}</dd>
+            </div>)}
+        </dl>
+      </Card>
+    </div>
+  </>;
 }
 
 export function DashboardPage() {
   const admin = useAuthStore((state) => state.user?.roles.includes("ADMIN"));
   const [showAggregate, setShowAggregate] = useState(Boolean(admin));
-  return <section className="recording-page">
-    <h1>Panel</h1>
-    {admin && <label>Vista del panel <select value={showAggregate ? "aggregate" : "personal"}
-      onChange={(event) => setShowAggregate(event.target.value === "aggregate")}>
-      <option value="personal">Mi progreso</option><option value="aggregate">Resumen de la plataforma</option>
-    </select></label>}
+  return <section className="grid gap-ui-lg">
+    <PageHeader title="Panel" description={admin && showAggregate ? undefined : "Consulta tu actividad y la evolución de tus puntajes."}
+      action={admin && <Select label="Vista del panel" value={showAggregate ? "aggregate" : "personal"}
+        onChange={(event) => setShowAggregate(event.target.value === "aggregate")}>
+        <option value="personal">Mi progreso</option><option value="aggregate">Resumen de la plataforma</option>
+      </Select>} />
     {admin && showAggregate ? <AggregateSummary /> : <PersonalSummary />}
   </section>;
 }

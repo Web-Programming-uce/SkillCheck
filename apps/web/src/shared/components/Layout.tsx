@@ -1,15 +1,10 @@
 import { Button, Select, useTheme, type Theme } from "@skillcheck/ui";
 import { useEffect, useRef } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../features/auth/authStore";
-import { useUIStore } from "../../stores/uiStore";
-
-const navLinkClass = "inline-flex min-h-ui-target items-center rounded-ui-md px-ui-sm font-ui-semibold text-ui-link [&:hover]:bg-ui-surface-raised";
 
 export function Layout() {
   const { user, signOut } = useAuthStore();
-  const language = useUIStore((state) => state.language);
-  const setLanguage = useUIStore((state) => state.setLanguage);
   const { theme, setTheme } = useTheme();
   const { pathname } = useLocation();
   const previousPath = useRef(pathname);
@@ -18,14 +13,15 @@ export function Layout() {
   useEffect(() => {
     if (previousPath.current !== pathname) {
       previousPath.current = pathname;
-      main.current?.focus();
+      main.current?.focus({ preventScroll: true });
+      document.scrollingElement?.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [pathname]);
 
   return (
     <>
       <a
-        className="fixed top-3 left-4 z-2 -translate-y-[175%] rounded-lg bg-ui-surface px-4 py-3 font-bold text-ui-link focus:translate-y-0"
+        className="sr-only z-10 rounded-ui-md bg-ui-surface p-ui-sm font-ui-semibold text-ui-link focus:not-sr-only focus:fixed focus:top-3 focus:left-4"
         href="#contenido"
         onClick={(event) => {
           event.preventDefault();
@@ -36,34 +32,26 @@ export function Layout() {
       </a>
 
       <header className="border-b border-ui-divider bg-ui-surface pt-[env(safe-area-inset-top)]">
-        <div className="page-width flex min-h-[4.6rem] flex-wrap items-center justify-between gap-3 py-2">
-          <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 text-xl font-bold tracking-tight">
-            <span className="grid size-8 place-items-center rounded-ui-md bg-ui-primary" aria-hidden="true">
-              <span className="mt-[-0.15rem] h-[0.44rem] w-[0.78rem] -rotate-45 border-b-[0.14rem] border-l-[0.14rem] border-ui-on-primary" />
-            </span>
+        <div className="page-width grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-ui-md gap-y-ui-xs py-ui-sm lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+          <Link to="/" className="sc-ui-brand justify-self-start">
+            <span className="sc-ui-brand-mark" aria-hidden="true" />
             SkillCheck
           </Link>
 
-          <nav aria-label="Navegación principal" className="flex flex-wrap items-center gap-2">
-            <Link className={navLinkClass} to="/">Catálogo</Link>
+          <nav aria-label="Navegación principal" className="col-span-2 row-start-2 flex flex-wrap items-center gap-x-ui-xs lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-center">
+            <NavLink className="sc-ui-nav-link" to="/" end>Catálogo</NavLink>
             {user ? <>
-              <Link className={navLinkClass} to="/panel">Panel</Link>
-              <Link className={navLinkClass} to="/historial">Historial</Link>
-              <Link className={navLinkClass} to="/perfil">Perfil</Link>
-              {user.roles.includes("ADMIN") && <Link className={navLinkClass} to="/admin/retos">Administrar retos</Link>}
+              <NavLink className="sc-ui-nav-link" to="/panel">Panel</NavLink>
+              <NavLink className="sc-ui-nav-link" to="/historial">Historial</NavLink>
+              <NavLink className="sc-ui-nav-link" to="/perfil">Perfil</NavLink>
+              {user.roles.includes("ADMIN") && <NavLink className="sc-ui-nav-link" to="/admin/retos">Administrar retos</NavLink>}
               <Button variant="ghost" size="sm" onClick={() => void signOut().catch(() => undefined)}>
                 Cerrar sesión
               </Button>
-            </> : <Link className={navLinkClass} to="/login">Iniciar sesión</Link>}
+            </> : <NavLink className="sc-ui-nav-link" to="/login">Iniciar sesión</NavLink>}
           </nav>
 
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="inline-flex gap-1" role="group" aria-label="Idioma de los retos">
-              <Button aria-label="Español" size="sm" variant={language === "ES" ? "primary" : "secondary"}
-                aria-pressed={language === "ES"} onClick={() => setLanguage("ES")}>ES</Button>
-              <Button aria-label="Inglés" size="sm" variant={language === "EN" ? "primary" : "secondary"}
-                aria-pressed={language === "EN"} onClick={() => setLanguage("EN")}>EN</Button>
-            </div>
+          <div className="col-start-2 row-start-1 text-ui-sm lg:col-start-3">
             <Select label="Tema" value={theme} onChange={(event) => setTheme(event.target.value as Theme)}>
               <option value="system">Sistema</option>
               <option value="light">Claro</option>
@@ -73,7 +61,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main id="contenido" tabIndex={-1} ref={main} className="page-width pt-[clamp(1.25rem,4vw,3rem)] pb-[max(3rem,env(safe-area-inset-bottom))]">
+      <main id="contenido" tabIndex={-1} ref={main} className="page-width pt-[clamp(1.25rem,4vw,3rem)] pb-[max(3rem,env(safe-area-inset-bottom))] focus:outline-none">
         <Outlet />
       </main>
     </>
