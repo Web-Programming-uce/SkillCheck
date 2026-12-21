@@ -59,6 +59,8 @@ public class ChallengeService {
             throw new InvalidRequestException("size must be between 1 and " + MAX_PAGE_SIZE + ".");
         }
 
+        requireSearchText(q, "q");
+        requireSearchText(language, "language");
         Pageable pageable = PageRequest.of(page, size, parseSort(sort));
         Page<Challenge> result = challengeRepository.findAll(
                 ChallengeSpecifications.search(q, language, difficulty, objective), pageable);
@@ -139,9 +141,19 @@ public class ChallengeService {
         return request.durationSeconds();
     }
 
+    private static void requireSearchText(String value, String field) {
+        if (value != null && value.codePoints().anyMatch(codePoint ->
+                Character.isISOControl(codePoint) && !Character.isWhitespace(codePoint))) {
+            throw new InvalidRequestException(field + " must contain printable text.");
+        }
+    }
+
     private static Sort parseSort(String sort) {
         String value = (sort == null || sort.isBlank()) ? "title,asc" : sort.trim();
-        String[] parts = value.split(",");
+        String[] parts = value.split(",", -1);
+        if (parts.length > 2 || (parts.length == 2 && parts[1].isBlank())) {
+            throw new InvalidRequestException("sort must contain a field and an optional direction.");
+        }
         String field = parts[0].trim();
         String mapped = SORTABLE_FIELDS.get(field);
         if (mapped == null) {

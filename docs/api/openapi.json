@@ -63,6 +63,7 @@
             }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "409": { "$ref": "#/components/responses/Conflict" }
@@ -76,7 +77,7 @@
         "description": "Public. Returns a page envelope; invalid sort fields are rejected with 400.",
         "operationId": "searchChallenges",
         "parameters": [
-          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Text matched against the title and description." },
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Printable text matched against the title and description." },
           { "name": "language", "in": "query", "schema": { "type": "string", "enum": ["ES", "EN"] } },
           { "name": "difficulty", "in": "query", "schema": { "type": "string", "enum": ["EASY", "MEDIUM", "HARD"] } },
           { "name": "objective", "in": "query", "schema": { "type": "string", "enum": ["PRESENTATION", "INTERVIEW", "GROUP"] } },
@@ -134,6 +135,7 @@
             }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "404": { "$ref": "#/components/responses/NotFound" }
@@ -202,7 +204,7 @@
       "post": {
         "tags": ["Attempts"],
         "summary": "Create an attempt",
-        "description": "Owned by the authenticated user. English practice requires DEMO_PREMIUM. Challenge discovery remains public. The `Idempotency-Key` header makes retries safe: the same key returns the original attempt with 200 instead of 201.",
+        "description": "Owned by the authenticated user. New attempts require an active challenge. English practice requires DEMO_PREMIUM. Challenge discovery remains public. The `Idempotency-Key` header makes retries safe: the same key returns the original attempt with 200 instead of 201.",
         "operationId": "createAttempt",
         "security": [{ "bearerAuth": [] }],
         "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
@@ -308,6 +310,7 @@
             }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/Forbidden" },
           "404": { "$ref": "#/components/responses/NotFound" },
@@ -532,6 +535,10 @@
         "content": {
           "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
         }
+      },
+      "UnsupportedMediaType": {
+        "description": "The request media type is unsupported.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
       },
       "Forbidden": {
         "description": "The authenticated user lacks the required role or entitlement.",
