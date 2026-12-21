@@ -5,7 +5,9 @@ import argparse
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
+PLATFORMS = ("linux/amd64", "linux/arm64")
 IMAGES = {
     "skillcheck-core": "CORE_IMAGE",
     "skillcheck-gateway": "GATEWAY_IMAGE",
@@ -13,34 +15,11 @@ IMAGES = {
 }
 
 
-def verify_release(manifest: dict, entries: dict[str, str], commit: str, namespace: str, deployment: dict) -> None:
-    if manifest.get("schema") != 2 or manifest["commit"] != commit:
-        raise ValueError("Expected the approved full SHA and a release manifest with publication metadata (schema 2)")
-    if not all(re.fullmatch(r"[1-9][0-9]*", manifest[key]) for key in ("run_id", "run_attempt")):
-        raise ValueError("Expected GitHub run and attempt identifiers")
-    if not all(reference.startswith(f"docker.io/{namespace}/") for reference in entries.values()):
-        raise ValueError("Image references differ from the approved publication namespace")
-    if deployment["environment"] != "QA" or deployment["platform"] != manifest["platform"]:
-        raise ValueError("Deployment environment and platform differ from the manifest")
-    expected = {key: deployment[key] for key in ("issuer", "client_id")}
-    if manifest["configuration"] != expected or not expected["issuer"].startswith("https://"):
-        raise ValueError("Published Web issuer or client differs from the QA host")
-    # Hardened: validate that recovery image digests match the manifest entries
-    for image_entry in manifest["images"]:
-        ref = image_entry.get("reference", "")
-        if not ref.startswith("docker.io/"):
-            raise ValueError(f"Invalid reference format for recovery image: {ref}")
-        # Confirm digest matches the image entry
-        expected_digest = image_entry.get("digest", "")
-        if not re.fullmatch(r"sha256:[0-9a-f]{64}", expected_digest):
-            raise ValueError(f"Invalid digest format for recovery image: {expected_digest}")
-
-
 def image_entries(manifest: dict, platform: str) -> dict[str, str]:
     commit = manifest["commit"]
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("Expected a full commit SHA")
-    if manifest["environment"] != "QA" or manifest["platform"] != platform:
+    if manifest["environment"] != "QA" or platform not in PLATFORMS or manifest["platform"] != platform:
         raise ValueError("Expected a QA candidate for this host architecture")
 
     entries = {}
@@ -75,14 +54,22 @@ def verify_release(manifest: dict, entries: dict[str, str], commit: str, namespa
     if deployment["environment"] != "QA" or deployment["platform"] != manifest["platform"]:
         raise ValueError("Deployment environment and platform differ from the manifest")
     expected = {key: deployment[key] for key in ("issuer", "client_id")}
-    if manifest["configuration"] != expected or not expected["issuer"].startswith("https://"):
+    if manifest["configuration"] != expected:
         raise ValueError("Published Web issuer or client differs from the QA host")
+    issuer = urlsplit(expected["issuer"])
+    if (
+        not re.fullmatch(r"https://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?(/[A-Za-z0-9._-]+)+", expected["issuer"])
+        or any(segment in (".", "..") for segment in issuer.path.split("/"))
+        or issuer.port == 0
+        or not re.fullmatch(r"[A-Za-z0-9._-]+", expected["client_id"])
+    ):
+        raise ValueError("The QA deployment configuration requires an exact HTTPS issuer and valid client ID")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
-    parser.add_argument("--platform", choices=("linux/amd64", "linux/arm64"), required=True)
+    parser.add_argument("--platform", choices=PLATFORMS, required=True)
     parser.add_argument("--commit")
     parser.add_argument("--namespace")
     parser.add_argument("--deployment-config", type=Path)

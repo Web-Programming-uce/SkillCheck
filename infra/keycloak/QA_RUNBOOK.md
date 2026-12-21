@@ -64,17 +64,25 @@ curl -fsS --proto '=https' "$jwks" |
 
 Populate the private environment using [the deployment example](../deploy/.env.example). Match `KEYCLOAK_ISSUER_URI` exactly to the Web image issuer. Set `KEYCLOAK_JWK_SET_URI` to the HTTPS endpoint from discovery and `KEYCLOAK_AUDIENCE` to the mapped value, normally `skillcheck-api`. Both Core replicas need working DNS, egress and TLS trust for JWKS. Use the issuer origin for `SKILLCHECK_CSP_OIDC_ORIGIN`, the app ingress host and optional port for `SKILLCHECK_PUBLIC_HOST`, and the exact Web, Android and Windows origins for `GATEWAY_ALLOWED_ORIGINS`.
 
-Match the EC2 architecture to the manifest platform. Use `linux/amd64` for `x86_64` or `linux/arm64` for `aarch64`. Set `EXPECTED_QA_SHA` to the approved candidate SHA, `QA_EC2_PLATFORM` to the verified platform and `QA_COMPOSE_PROJECT` to the agreed Compose project name. The project name must match the existing QA stack when reusing persisted volumes. Set `QA_MANIFEST` to the path of `deployment-manifest.json` from the `qa-deployment-manifest` artifact. From the repository root, validate the manifest and the resolved configuration:
+Match the Docker server architecture to the approved platform and verify the exact release SHA and Docker Hub namespace. The deployment configuration JSON must come from the target QA host or be checked against its approved environment, platform, issuer and Web client. For the existing AWS private stack, use its deployment JSON and [SSM-only procedure](../deploy/MANUAL_QA.md). Keep its Compose project name so it reuses the existing volumes.
+
+On the authenticated workstation, obtain the schema 2 artifact by the successful run and attempt and record the printed manifest checksum. On the host, validate all approved inputs before validating Compose. The Compose command below describes the standalone registry overlay. Use the bundle's complete overlay list for the private AWS stack.
 
 ```sh
 set -eu
+umask 077
 : "${EXPECTED_QA_SHA:?Set the approved full SHA}"
-: "${QA_EC2_PLATFORM:?Set the verified EC2 platform}"
-: "${QA_COMPOSE_PROJECT:?Set the QA Compose project name}"
+: "${DOCKERHUB_NAMESPACE:?Set the approved Docker Hub namespace}"
+: "${QA_COMPOSE_PROJECT:?Set the existing QA Compose project name}"
+: "${QA_DEPLOYMENT_CONFIG:?Set the path to the verified QA deployment JSON}"
 : "${QA_MANIFEST:?Set the manifest artifact file path}"
-jq -e --arg sha "$EXPECTED_QA_SHA" '.commit == $sha' "$QA_MANIFEST" >/dev/null
+# On the workstation:
+python3 infra/deploy/fetch_qa_manifest.py "$QA_RUN_ID" "$QA_RUN_ATTEMPT" "$EXPECTED_QA_SHA" "$QA_MANIFEST"
+# On the host, using the transferred manifest:
+QA_EC2_PLATFORM=$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')
 python3 infra/deploy/manifest_env.py "$QA_MANIFEST" \
-  --platform "$QA_EC2_PLATFORM" > infra/deploy/.env.qa.images
+  --platform "$QA_EC2_PLATFORM" --commit "$EXPECTED_QA_SHA" \
+  --namespace "$DOCKERHUB_NAMESPACE" --deployment-config "$QA_DEPLOYMENT_CONFIG" > infra/deploy/.env.qa.images
 docker compose --env-file infra/deploy/.env.qa --env-file infra/deploy/.env.qa.images \
   -p "$QA_COMPOSE_PROJECT" -f infra/compose.yaml -f infra/compose.registry.yaml config --quiet
 ```
