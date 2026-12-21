@@ -102,6 +102,16 @@ class ChallengeControllerTest {
     }
 
     @Test
+    void createRejectsUnsupportedContentTypeAsAClientError() throws Exception {
+        mockMvc.perform(post("/api/v1/challenges")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("Practice challenge"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.status").value(415))
+                .andExpect(jsonPath("$.message").value("The request media type is not supported."));
+    }
+
+    @Test
     void createRejectsInvalidDurationWithFieldErrors() throws Exception {
         mockMvc.perform(post("/api/v1/challenges")
                         .contentType(MediaType.APPLICATION_JSON)
