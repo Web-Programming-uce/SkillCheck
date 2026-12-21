@@ -1,4 +1,4 @@
-const titlePattern = /^(feat|fix|docs|test|chore|refactor|perf|ci)(\(WP-\d+\)|\(repo\))?: .+$/u;
+const titlePattern = /^(feat|fix|docs|test|chore|refactor|perf|ci)(\(WP-\d+\)|\(repo\)|\(ci\))?: .+$/u;
 module.exports = { titlePattern };
 
 if (require.main === module && !titlePattern.test(process.argv[2] ?? '')) {
