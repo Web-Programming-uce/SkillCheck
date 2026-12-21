@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { Button, Checkbox, Select, TextField } from "@skillcheck/ui";
+import { Button, Checkbox, Select, TextArea, TextField } from "@skillcheck/ui";
 
 afterEach(cleanup);
 
@@ -130,6 +130,21 @@ it("forwards native refs, names, events and unmanaged values for register-style 
   expect(Object.fromEntries(new FormData(form))).toEqual({
     email: "b@example.com", language: "en", share: "yes",
   });
+});
+
+it("associates a multiline input with its descriptions and forwards its ref", async () => {
+  const user = userEvent.setup();
+  const ref = createRef<HTMLTextAreaElement>();
+  render(<TextArea ref={ref} name="description" label="Description" rows={3}
+    helpText="Describe the practice." error="Add a description." />);
+  const input = screen.getByRole<HTMLTextAreaElement>("textbox", {
+    name: "Description", description: "Describe the practice. Add a description.",
+  });
+  expect(ref.current).toBe(input);
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(input.rows).toBe(3);
+  await user.type(input, "A \nmultiline description");
+  expect(input.value).toBe("A \nmultiline description");
 });
 
 it("accepts controlled bindings, supports label activation, and skips disabled controls", async () => {

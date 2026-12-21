@@ -1,7 +1,7 @@
 import { runningNativePlatform } from "../auth/NativeOAuthPlatform";
 
 const checkoutOrigin = "https://checkout.stripe.com";
-const testSessionPath = /^\/(?:c\/)?pay\/cs_test_[A-Za-z0-9_]+$/;
+const testSessionPath = /^\/(?:(?:c|g)\/)?pay\/(cs_test_[A-Za-z0-9_]+)$/;
 
 export class InvalidCheckoutUrl extends Error {
   constructor() {
@@ -10,22 +10,23 @@ export class InvalidCheckoutUrl extends Error {
   }
 }
 
-export function stripeTestCheckoutUrl(value: string): string {
+export function stripeTestCheckoutUrl(value: string, sessionId: string): string {
   if (!/^https:\/\/checkout\.stripe\.com(?::443)?\//i.test(value)) throw new InvalidCheckoutUrl();
   const url = new URL(value);
-  if (url.origin !== checkoutOrigin || url.username || url.password || !testSessionPath.test(url.pathname)) {
+  const sessionPath = testSessionPath.exec(url.pathname);
+  if (url.origin !== checkoutOrigin || url.username || url.password || !sessionPath || sessionPath[1] !== sessionId) {
     throw new InvalidCheckoutUrl();
   }
   return url.href;
 }
 
 export interface ExternalBrowser {
-  openCheckout(url: string): Promise<void>;
+  openCheckout(url: string, sessionId: string): Promise<void>;
 }
 
 export const externalBrowser: ExternalBrowser = {
-  async openCheckout(value) {
-    const url = stripeTestCheckoutUrl(value);
+  async openCheckout(value, sessionId) {
+    const url = stripeTestCheckoutUrl(value, sessionId);
     switch (runningNativePlatform()) {
       case "android": {
         const { Browser } = await import("@capacitor/browser");

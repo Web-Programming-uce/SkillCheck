@@ -26,15 +26,15 @@ const links = [
     <a class="sr-only z-10 rounded-ui-md bg-ui-surface p-3 text-ui-link focus:not-sr-only focus:fixed focus:top-2 focus:left-2" href="#contenido">Saltar al contenido</a>
     <header class="border-b border-ui-divider bg-ui-surface">
       <div class="site-container grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-3 md:flex md:justify-between">
-        <a href="/" class="inline-flex min-h-ui-target items-center gap-2.5 justify-self-start text-xl font-ui-bold tracking-tight">
-          <span class="brand-mark" aria-hidden="true"></span> SkillCheck
+        <a href="/" class="sc-ui-brand justify-self-start">
+          <span class="sc-ui-brand-mark" aria-hidden="true"></span> SkillCheck
         </a>
         <nav aria-label="Navegación principal" class="order-last col-span-2 md:order-none">
-          <ul class="flex flex-wrap gap-x-3 gap-y-1 lg:gap-x-5">
+          <ul class="flex flex-wrap gap-x-ui-xs">
             {links.map(({ href, label }) => (
               <li><a
                 aria-current={Astro.url.pathname === href ? "page" : undefined}
-                class="inline-flex min-h-ui-target items-center text-sm font-ui-semibold text-ui-link underline-offset-6 hover:underline aria-[current=page]:underline"
+                class="sc-ui-nav-link"
                 href={href}
               >{label}</a></li>
             ))}
@@ -42,7 +42,7 @@ const links = [
         </nav>
         <div class="flex items-center gap-2">
           <label for="site-theme" class="sr-only">Tema</label>
-          <select id="site-theme" class="min-h-ui-target max-w-28 rounded-ui-md border border-ui-control-border bg-ui-surface px-2 text-sm">
+          <select id="site-theme" class="sc-ui-field-control max-w-28 text-ui-sm">
             <option value="system">Sistema</option>
             <option value="light">Claro</option>
             <option value="dark">Oscuro</option>
@@ -50,13 +50,13 @@ const links = [
         </div>
       </div>
     </header>
-    <main id="contenido" tabindex="-1" class="flex-1">
+    <main id="contenido" tabindex="-1" class="flex-1 focus:outline-none">
       <slot />
     </main>
     <footer class="mt-12 border-t border-ui-divider bg-ui-surface">
       <div class="site-container flex flex-wrap items-center justify-between gap-3 py-5 text-sm">
         <span class="font-ui-semibold">SkillCheck</span>
-        <a class="text-link" href="/documentacion/">Guía de uso público</a>
+        <a class="sc-ui-text-link" href="/documentacion/">Guía de uso público</a>
       </div>
     </footer>
   </body>

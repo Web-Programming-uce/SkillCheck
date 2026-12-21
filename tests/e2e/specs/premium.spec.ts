@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { login, mockCatalog } from '../fixtures/api';
 
-const checkoutUrl = 'https://checkout.stripe.com/c/pay/cs_test_skillcheckfixture';
+const checkoutUrl = 'https://checkout.stripe.com/g/pay/cs_test_skillcheckfixture';
 const checkoutApi = '**/api/v1/billing/checkout-session';
 const openCheckout = (page: Page) => page.getByRole('button', { name: 'Abrir Checkout de prueba' });
 

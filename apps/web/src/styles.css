@@ -21,24 +21,19 @@
   padding-right: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-right));
 }
 
-@utility admin-control {
-  @apply min-h-11 max-w-full rounded-lg border border-current px-[.65rem] py-[.4rem]
-    focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-offset-2;
-}
-
 .hero-gradient {
-  background: linear-gradient(112deg, #121b39 15%, #222559 61%, #34207a 100%);
+  background: linear-gradient(112deg, var(--sc-color-hero-start) 15%, var(--sc-color-hero-middle) 61%, var(--sc-color-hero-end) 100%);
 }
 
 .hero-wave {
-  background: repeating-radial-gradient(circle, transparent 0 1.8rem, #b7aaff1e 1.85rem 1.9rem);
+  background: repeating-radial-gradient(circle, transparent 0 1.8rem, var(--sc-color-hero-wave-grid) 1.85rem 1.9rem);
   mask-image: radial-gradient(ellipse, #000 24%, transparent 72%);
 }
 
 /* The bar heights describe the decorative waveform from left to right. */
 .hero-wave span {
   height: 7%;
-  background: linear-gradient(0deg, #9a76ff, #d6cbff 50%, #9278ff);
+  background: linear-gradient(0deg, var(--sc-color-hero-wave-start), var(--sc-color-hero-wave-middle) 50%, var(--sc-color-hero-wave-end));
 }
 
 .hero-wave span:is(:nth-child(2), :nth-child(5), :nth-child(13), :nth-child(16)) { height: 12%; }

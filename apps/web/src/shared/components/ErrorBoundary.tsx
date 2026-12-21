@@ -1,6 +1,8 @@
 
 import { Component } from "react";
 import type { ReactNode } from "react";
+import { Button, Card } from "@skillcheck/ui";
+import { PageHeader } from "./PageElements";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -16,37 +18,11 @@ export function ErrorFallback({
   onRetry: () => void;
 }) {
   return (
-    <section
-      role="alert"
-      className="flex min-h-[50vh] flex-col items-center justify-center gap-5 px-4 text-center"
-      aria-labelledby="error-title"
-    >
-      <span
-        className="grid size-16 place-items-center rounded-2xl bg-ui-surface-raised text-3xl font-bold text-ui-link"
-        aria-hidden="true"
-      >
-        !
-      </span>
-
-      <h1
-        id="error-title"
-        className="text-3xl font-bold text-ui-text"
-      >
-        Algo salió mal
-      </h1>
-
-      <p className="max-w-md text-ui-text-muted">
-        Ocurrió un error inesperado.
-        Inténtalo nuevamente.
-      </p>
-
-      <button
-        type="button"
-        onClick={onRetry}
-        className="min-h-11 cursor-pointer rounded-xl bg-ui-primary px-6 py-3 font-semibold text-ui-on-primary hover:bg-ui-primary-hover"
-      >
-        Reintentar
-      </button>
+    <section className="mx-auto my-ui-xl max-w-lg px-ui-md">
+      <Card role="alert" className="grid gap-ui-lg">
+        <PageHeader title="Algo salió mal" description="Ocurrió un error inesperado. Inténtalo nuevamente." />
+        <Button className="justify-self-start" onClick={onRetry}>Reintentar</Button>
+      </Card>
     </section>
   );
 }

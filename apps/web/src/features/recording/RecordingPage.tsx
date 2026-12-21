@@ -1,10 +1,10 @@
-import { Button, Card, Skeleton } from "@skillcheck/ui";
+import { Badge, Card } from "@skillcheck/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { useChallengeQuery } from "../challenges/queries";
 import { apiFetch, ApiClientError } from "../../shared/api/http";
 import { RecordingPanel, type RecordingPanelProps } from "./components/RecordingPanel";
-import "./recording.css";
+import { LoadingState, Notice, PageHeader, RetryState, sectionTitleClass } from "../../shared/components/PageElements";
 
 function EnglishRecording(props: RecordingPanelProps) {
   const profile = useQuery({
@@ -13,15 +13,12 @@ function EnglishRecording(props: RecordingPanelProps) {
     meta: { inlineError: true },
   });
 
-  if (profile.isPending) return <Card><p role="status">Comprobando tu plan…</p></Card>;
-  if (profile.isError) return <Card>
-    <p role="alert">No pudimos comprobar tu acceso al reto.</p>
-    <Button variant="secondary" onClick={() => void profile.refetch()}>Reintentar</Button>
-  </Card>;
-  if (profile.data.entitlement !== "DEMO_PREMIUM") return <Card className="recording-context">
-    <h2>Práctica en inglés</h2>
+  if (profile.isPending) return <LoadingState>Comprobando tu plan…</LoadingState>;
+  if (profile.isError) return <RetryState message="No pudimos comprobar tu acceso al reto." retry={() => void profile.refetch()} />;
+  if (profile.data.entitlement !== "DEMO_PREMIUM") return <Card className="grid gap-ui-sm">
+    <h2 className={sectionTitleClass}>Práctica en inglés</h2>
     <p>Necesitas el plan Premium de demostración para grabar este reto.</p>
-    <Link className="recording-back" to="/perfil">Ver mi plan</Link>
+    <Link className="sc-ui-text-link justify-self-start" to="/perfil">Ver mi plan</Link>
   </Card>;
   return <RecordingPanel {...props} />;
 }
@@ -30,22 +27,34 @@ export function RecordingPage(props: Omit<RecordingPanelProps, "challenge">) {
   const { challengeId = "" } = useParams();
   const query = useChallengeQuery(challengeId);
 
-  if (query.isPending) return <section className="recording-page"><h1>Grabación</h1><p role="status">Cargando reto…</p><Skeleton /></section>;
+  const catalogLink = <Link className="sc-ui-text-link" to="/">Volver al catálogo</Link>;
+  if (query.isPending) return <section className="grid gap-ui-md">
+    <PageHeader title="Grabación" action={catalogLink} />
+    <LoadingState>Cargando reto…</LoadingState>
+  </section>;
   if (query.isError || !query.data) {
     const missing = query.error instanceof ApiClientError && query.error.status === 404;
-    return <section className="recording-page"><h1>Grabación</h1><p role="alert">{missing ? "No encontramos este reto" : "No pudimos cargar el reto"}</p>{!missing && <Button onClick={() => void query.refetch()}>Reintentar</Button>} <Link className="recording-back" to="/">Volver al catálogo</Link></section>;
+    return <section className="grid gap-ui-md">
+      <PageHeader title="Grabación" action={catalogLink} />
+      {missing ? <Notice tone="error">No encontramos este reto</Notice> :
+        <RetryState message="No pudimos cargar el reto" retry={() => void query.refetch()} />}
+    </section>;
   }
   const challenge = query.data;
   return (
-    <section className="recording-page">
-      <Link className="recording-back" to="/">Volver al catálogo</Link>
-      <div className="recording-grid">
-        <Card className="recording-context">
-          <h1>{challenge.title}</h1>
+    <section className="grid gap-ui-lg">
+      <PageHeader title={challenge.title} action={catalogLink} />
+      <div className="grid items-start gap-ui-md md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+        <Card className="grid min-w-0 gap-ui-md wrap-anywhere">
+          <h2 className={sectionTitleClass}>Tu reto</h2>
           <p>{challenge.description}</p>
-          <p>Idioma: {challenge.language === "ES" ? "Español" : "Inglés"}</p>
-          <p>Duración objetivo: {challenge.durationSeconds} segundos</p>
-          <p>Tu audio se mantiene en memoria hasta que decidas enviarlo o descartarlo.</p>
+          <div className="flex flex-wrap gap-ui-xs">
+            <Badge>{challenge.language === "ES" ? "Español" : "Inglés"}</Badge>
+            <Badge variant="info">{challenge.durationSeconds} segundos</Badge>
+          </div>
+          <p className="border-t border-ui-divider pt-ui-md text-ui-sm text-ui-text-muted">
+            Tu audio se mantiene en memoria hasta que decidas enviarlo o descartarlo.
+          </p>
         </Card>
         {challenge.language === "EN" ?
           <EnglishRecording key={challenge.id} challenge={challenge} {...props} /> :

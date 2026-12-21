@@ -3,7 +3,7 @@ import { apiFetch } from "../../shared/api/http";
 
 const checkoutSession = z.object({
   checkoutUrl: z.string().min(1),
-  sessionId: z.string().trim().min(1),
+  sessionId: z.string().regex(/^cs_test_[A-Za-z0-9_]+$/),
 });
 const profilePlan = z.object({ entitlement: z.enum(["FREE", "DEMO_PREMIUM"]) });
 

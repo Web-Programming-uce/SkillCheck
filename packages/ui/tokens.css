@@ -8,6 +8,17 @@
   --sc-brand-success: #21866b;
   --sc-brand-accent: #f2995b;
 
+  /* Fixed catalog banner palette, shared across both themes. */
+  --sc-color-hero-start: #121b39;
+  --sc-color-hero-middle: #222559;
+  --sc-color-hero-end: #34207a;
+  --sc-color-hero-text: #ffffff;
+  --sc-color-hero-text-muted: #dce1f7;
+  --sc-color-hero-wave-start: #9a76ff;
+  --sc-color-hero-wave-middle: #d6cbff;
+  --sc-color-hero-wave-end: #9278ff;
+  --sc-color-hero-wave-grid: #b7aaff1e;
+
   /* Surfaces and text */
   color-scheme: light;
   --sc-color-background: var(--sc-brand-background);
