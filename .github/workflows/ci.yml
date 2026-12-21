@@ -78,40 +78,7 @@ jobs:
           QA_OIDC_CLIENT_ID: ${{ vars.QA_OIDC_CLIENT_ID }}
           QA_ANDROID_OIDC_CLIENT_ID: ${{ vars.QA_ANDROID_OIDC_CLIENT_ID }}
           QA_WINDOWS_OIDC_CLIENT_ID: ${{ vars.QA_WINDOWS_OIDC_CLIENT_ID }}
-          PROD_INGRESS_URL: ${{ vars.PROD_INGRESS_URL }}
-          PROD_OIDC_AUTHORITY: ${{ vars.PROD_OIDC_AUTHORITY }}
-          PROD_OIDC_CLIENT_ID: ${{ vars.PROD_OIDC_CLIENT_ID }}
-          PROD_ANDROID_OIDC_CLIENT_ID: ${{ vars.PROD_ANDROID_OIDC_CLIENT_ID }}
-          PROD_WINDOWS_OIDC_CLIENT_ID: ${{ vars.PROD_WINDOWS_OIDC_CLIENT_ID }}
-        shell: python
-        run: |
-          import os
-          import re
-          from urllib.parse import urlsplit
-
-          branch = os.environ["TARGET_BRANCH"]
-          if branch in ("qa", "main") and os.environ["TARGET_EVENT"] != "pull_request":
-              prefix, deployment = ("QA", "qa") if branch == "qa" else ("PROD", "production")
-              authority = os.environ[f"{prefix}_OIDC_AUTHORITY"]
-              clients = tuple(os.environ[f"{prefix}_{platform}OIDC_CLIENT_ID"]
-                              for platform in ("", "ANDROID_", "WINDOWS_"))
-              ingress = os.environ[f"{prefix}_INGRESS_URL"]
-              for value in (authority, ingress):
-                  url = urlsplit(value)
-                  if (url.scheme != "https" or not url.hostname or url.username or url.password
-                          or url.query or url.fragment or any(c.isspace() for c in value)):
-                      raise ValueError(f"{prefix} requires an approved HTTPS issuer and ingress")
-              if (urlsplit(ingress).path not in ("", "/") or len(set(clients)) != 3
-                      or not all(re.fullmatch(r"[\w.-]+", client, re.ASCII) for client in clients)):
-                  raise ValueError(f"{prefix} requires an ingress origin and three distinct public client IDs")
-              values = (deployment, prefix, authority, *clients, "oidc", ingress)
-          else:
-              values = ("development", "DEV", "", "", "", "", "disabled", "")
-          names = ("deployment", "native_environment", "oidc_authority", "oidc_client_id",
-                   "android_oidc_client_id", "windows_oidc_client_id", "auth_mode", "ingress")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              for name, value in zip(names, values):
-                  output.write(f"{name}={value}\n")
+        run: python3 scripts/ci_target.py
 
   workspace:
     name: Frozen workspace and repository checks
