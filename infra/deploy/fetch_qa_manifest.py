@@ -23,9 +23,11 @@ def api(path: str) -> bytes:
 def fetch(run_id: int, attempt: int, commit: str) -> bytes:
     run = json.loads(api(f"actions/runs/{run_id}"))
     if (
-        run["head_sha"] != commit
+        run["id"] != run_id
+        or run["head_sha"] != commit
         or run["head_branch"] != "qa"
         or run["run_attempt"] != attempt
+        or run["status"] != "completed"
         or run["conclusion"] != "success"
         or run["path"] != ".github/workflows/publish-images.yml"
         or run["event"] not in ("push", "workflow_dispatch")
@@ -36,6 +38,14 @@ def fetch(run_id: int, attempt: int, commit: str) -> bytes:
     if len(artifacts) != 1 or artifacts[0]["expired"]:
         raise ValueError("Expected one unexpired QA deployment manifest")
     artifact = artifacts[0]
+    source = artifact["workflow_run"]
+    if (
+        artifact["name"] != "qa-deployment-manifest"
+        or source["id"] != run_id
+        or source["head_sha"] != commit
+        or source["head_branch"] != "qa"
+    ):
+        raise ValueError("Artifact metadata differs from the approved QA run")
     if artifact["size_in_bytes"] > 32_768:
         raise ValueError("Unexpected artifact size")
     archive = api(f"actions/artifacts/{artifact['id']}/zip")

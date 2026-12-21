@@ -75,20 +75,30 @@ QA and PROD use the configured `GATEWAY_ALLOWED_ORIGINS` for both REST CORS and 
 ## AWS Academy QA and PROD
 
 1. Use only the approved EC2 instance and architecture. Install Docker Engine and Compose 2.24.4+. If required, authenticate to Docker Hub with an approved account and credential helper or `docker login --password-stdin` from the secret store.
-2. Download the reviewed QA workflow's `deployment-manifest.json` and verify its commit and namespace. Select `linux/arm64` instead on the approved ARM host.
+2. On the authenticated workstation, verify the schema 2 artifact's workflow, run attempt and archive checksum. Use the approved full SHA as `EXPECTED_QA_SHA` and record the manifest checksum printed by the fetcher. Run from the repository root.
 
    ```sh
-   cd infra
-   python3 deploy/manifest_env.py /path/to/deployment-manifest.json --platform linux/amd64 > .env.qa.images
-   cp deploy/.env.example .env.qa
-   chmod 600 .env.qa
+   python3 infra/deploy/fetch_qa_manifest.py "$QA_RUN_ID" "$QA_RUN_ATTEMPT" "$EXPECTED_QA_SHA" "$QA_MANIFEST"
    ```
 
-3. Populate `.env.qa` privately using the table below. Use project `skillcheck-qa`. For instructor-approved PROD use project `skillcheck-prod`, separate environment values, database and volumes, and reviewed PROD image digests. The web image is built with its environment's OIDC adapter. An approved PROD release must rebuild the web image for the PROD authority and client ID.
+   On the target host, set `QA_DEPLOYMENT_CONFIG` to the operator-verified host JSON with `environment`, `platform`, `issuer` and `client_id`. Use the actual Docker server platform and the approved Docker Hub namespace. Validate the same manifest before any pull.
+
+   ```sh
+   umask 077
+   QA_EC2_PLATFORM=$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')
+   python3 infra/deploy/manifest_env.py "$QA_MANIFEST" \
+     --platform "$QA_EC2_PLATFORM" --commit "$EXPECTED_QA_SHA" \
+     --namespace "$DOCKERHUB_NAMESPACE" --deployment-config "$QA_DEPLOYMENT_CONFIG" > infra/.env.qa.images
+   ```
+
+   For the existing SSM-only AWS stack, use the [private deployment procedure](deploy/MANUAL_QA.md) and its existing Compose project and bundle. The remaining example describes the registry overlay for a separately configured TLS ingress.
+
+3. Populate `infra/.env.qa` privately from [the deployment example](deploy/.env.example) using the table below. Use project `skillcheck-qa`. For instructor-approved PROD use project `skillcheck-prod`, separate environment values, database and volumes, and reviewed PROD image digests. The web image is built with its environment's OIDC adapter. An approved PROD release must rebuild the web image for the PROD authority and client ID.
 4. Configure the host TLS ingress for the approved DNS name to proxy to the chosen loopback web port, preserving the path and Host. Allow 443 only from the authorized audience and restrict SSH (22) to approved operators. Keep 5432, 8080, 8081 and the loopback web port closed on the security group.
 5. Use the same options for `config --quiet`, `pull`, `up -d --wait`, `ps`, `stop` or `restart`. Keep the named database volume during maintenance.
 
    ```sh
+   cd infra
    docker compose --env-file .env.qa --env-file .env.qa.images -p skillcheck-qa \
      -f compose.yaml -f compose.registry.yaml config --quiet
    ```

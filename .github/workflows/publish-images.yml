@@ -159,15 +159,6 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          # Verify recovery image references are unique and consistent
-          REFERENCE="$IMAGE@$DIGEST"
-          if [[ -f digests/*/digest.json ]]; then
-            existing=$(jq -r '.reference' digests/*/digest.json | sort -u)
-            if [[ "$(echo "$existing" | grep -c "$REFERENCE")" -gt 0 ]]; then
-              echo "ERROR: Duplicate recovery reference detected: $REFERENCE"
-              exit 1
-            fi
-          fi
           jq -n --arg image "docker.io/$DOCKERHUB_NAMESPACE/$IMAGE" --arg digest "$DIGEST" --arg tag "sha-$GITHUB_SHA" \
             --arg kind "$IMAGE" --arg issuer "$QA_OIDC_AUTHORITY" --arg client "$QA_OIDC_CLIENT_ID" \
             --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
@@ -195,26 +186,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Generate schema 2 manifest with full metadata
-          jq -s --arg commit "$GITHUB_SHA" --arg platform "$EC2_PLATFORM" \
+          jq -es --arg commit "$GITHUB_SHA" --arg platform "$EC2_PLATFORM" \
             --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
-            'if length == 3 and all(.[]; .run_id == $run and .run_attempt == $attempt) then
+            'if length != 3 or any(.[]; .run_id != $run or .run_attempt != $attempt) then
+              error("Expected three image digests from this attempt")
+            elif any(.[]; (.reference | type) != "string" or .reference == "") then
+              error("Expected an image reference for every digest")
+            elif ([.[].reference] | length != (unique | length)) then
+              error("Duplicate image references detected in manifest")
+            else
               {schema:2, environment:"QA", commit:$commit, platform:$platform, run_id:$run, run_attempt:$attempt,
               configuration:([.[] | .configuration | select(. != null)] | if length == 1 then .[0] else error("Expected the Web configuration") end),
               images:map(del(.configuration,.run_id,.run_attempt))}
-            else error("Expected three image digests from this attempt") end' \
-            digests/*/digest.json > deployment-manifest.json
-          # Validate that all image digests are unique (no recovery conflicts)
-          digests_dir="digests"
-          refs=()
-          for d in "$digests_dir"/*/; do
-            r=$(jq -r '.reference' "$d/digest.json")
-            refs+=("$r")
-          done
-          if [[ "${#refs[@]}" -ne "$(echo "${refs[@]}" | tr ' ' '\n' | sort -u | wc -l)" ]]; then
-            echo "FATAL: Duplicate image references detected in manifest"
-            exit 1
-          fi
+            end' digests/*/digest.json > deployment-manifest.json.tmp
+          mv -- deployment-manifest.json.tmp deployment-manifest.json
       - uses: actions/upload-artifact@v4
         with:
           name: qa-deployment-manifest
