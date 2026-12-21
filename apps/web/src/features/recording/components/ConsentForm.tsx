@@ -30,8 +30,8 @@ export function ConsentForm({ busy, locked = false, canRequest, onConsentChange,
 
   return (
     <form onSubmit={handleSubmit(async () => { if (!busy && canRequest) await onRequest(); })} noValidate>
-      <fieldset className="recording-consent">
-        <legend>Consentimiento de grabación</legend>
+      <fieldset className="grid min-w-0 gap-ui-sm">
+        <legend className="mb-ui-xs font-ui-semibold">Consentimiento de grabación</legend>
         <Checkbox
           {...field}
           disabled={locked}

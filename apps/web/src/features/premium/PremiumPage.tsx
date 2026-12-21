@@ -2,6 +2,7 @@ import { Button, Card, Spinner } from "@skillcheck/ui";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../auth/authStore";
 import { usePremiumCheckout } from "./usePremiumCheckout";
+import { Notice, PageHeader, RetryState, sectionTitleClass } from "../../shared/components/PageElements";
 
 const errors = {
   unavailable: "Checkout de prueba no está disponible por ahora. Tu plan no cambió.",
@@ -12,7 +13,7 @@ const errors = {
   expired: "La verificación terminó después de dos minutos sin confirmación. Consulta el plan en tu perfil.",
   session: "No pudimos verificar el plan con tu sesión actual. Vuelve a iniciar sesión para consultar tu plan.",
 };
-const linkClass = "inline-flex min-h-ui-target items-center font-ui-semibold text-ui-link underline underline-offset-4";
+const linkClass = "sc-ui-text-link justify-self-start";
 
 export function PremiumPage() {
   const ownerId = useAuthStore((auth) => auth.user?.id);
@@ -25,17 +26,13 @@ function PremiumCheckout({ ownerId, cancelledReturn }: { ownerId: string; cancel
   const { state } = checkout;
 
   return (
-    <section aria-labelledby="premium-heading" className="mx-auto grid max-w-5xl gap-6 py-5 sm:gap-8 sm:py-10">
-      <Link className={`${linkClass} justify-self-start`} to="/perfil">Volver al perfil</Link>
-      <div className="grid gap-4 rounded-ui-lg border border-ui-divider bg-ui-surface-raised p-6 sm:p-10">
-        <h1 id="premium-heading" className="text-3xl font-ui-bold leading-ui-heading sm:text-5xl">Premium de prueba</h1>
-        <p className="max-w-prose text-ui-lg leading-ui-body text-ui-text-muted">
-          Practica tu comunicación oral en inglés con retos de 60 a 90 segundos.
-        </p>
-      </div>
+    <section className="grid gap-ui-lg">
+      <PageHeader title="Premium de prueba"
+        description="Practica tu comunicación oral en inglés con retos de 60 a 90 segundos."
+        action={<Link className={linkClass} to="/perfil">Volver al perfil</Link>} />
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6">
         <Card className="grid gap-3">
-          <h2 className="text-ui-xl font-ui-semibold">Qué incluye</h2>
+          <h2 className={sectionTitleClass}>Qué incluye</h2>
           <ul className="grid list-disc gap-2 ps-ui-lg leading-ui-body">
             <li>Retos de comunicación oral en inglés.</li>
             <li>Retroalimentación y puntuación después de cada intento.</li>
@@ -43,18 +40,15 @@ function PremiumCheckout({ ownerId, cancelledReturn }: { ownerId: string; cancel
           <p className="text-ui-text-muted">Stripe Checkout se usa en modalidad de prueba. No ingreses datos de una tarjeta real.</p>
         </Card>
         <Card className="grid gap-4 wrap-anywhere">
-          <h2 className="text-ui-xl font-ui-semibold">Tu plan</h2>
+          <h2 className={sectionTitleClass}>Tu plan</h2>
           {state.kind === "inactive" && (
             <>
-              {(checkout.plan.isPending || checkout.plan.isFetching) && <p role="status">Consultando tu plan…</p>}
+              {(checkout.plan.isPending || checkout.plan.isFetching) && <Notice>Consultando tu plan…</Notice>}
               {checkout.plan.isError && (
-                <>
-                  <p role="alert">No pudimos consultar tu plan.</p>
-                  <Button variant="secondary" className="justify-self-start" onClick={() => void checkout.plan.refetch()}>Reintentar</Button>
-                </>
+                <RetryState message="No pudimos consultar tu plan." retry={() => void checkout.plan.refetch()} />
               )}
               {checkout.plan.isSuccess && !checkout.plan.isFetching && checkout.plan.data === "FREE" && <p>Tu plan actual es Gratis.</p>}
-              {!checkout.online && <p>Conéctate a internet para iniciar Checkout.</p>}
+              {!checkout.online && <Notice tone="warning">Conéctate a internet para iniciar Checkout.</Notice>}
               <Button className="justify-self-start" disabled={!checkout.canStart} onClick={() => void checkout.startCheckout()}>
                 Abrir Checkout de prueba
               </Button>
@@ -68,7 +62,7 @@ function PremiumCheckout({ ownerId, cancelledReturn }: { ownerId: string; cancel
           )}
           {state.kind === "pending" && (
             <>
-              <p role="status" className="font-ui-semibold">Esperando confirmación del plan.</p>
+              <Notice>Esperando confirmación del plan.</Notice>
               <p>Cuando termines en Stripe Checkout, vuelve a SkillCheck. Verificaremos tu plan durante un máximo de dos minutos.</p>
               {!checkout.online ? <p>La verificación se reanudará cuando te conectes.</p> : checkout.verificationUnavailable && (
                 <p>No pudimos consultar tu plan. Volveremos a intentarlo.</p>
@@ -78,21 +72,21 @@ function PremiumCheckout({ ownerId, cancelledReturn }: { ownerId: string; cancel
           )}
           {state.kind === "success" && (
             <>
-              <p role="status" className="font-ui-semibold text-ui-success-text">Premium de prueba activo.</p>
-              <Link className={`${linkClass} justify-self-start`} to="/">Ir al catálogo</Link>
+              <Notice tone="success">Premium de prueba activo.</Notice>
+              <Link className={linkClass} to="/">Ir al catálogo</Link>
             </>
           )}
           {state.kind === "cancelled" && (
             <>
-              <p role="status">Verificación cancelada.</p>
+              <Notice>Verificación cancelada.</Notice>
               <Button variant="secondary" className="justify-self-start" onClick={checkout.reviewPlan}>Volver a consultar mi plan</Button>
             </>
           )}
           {state.kind === "error" && (
             <>
-              <p role="alert" className="text-ui-danger-text">{errors[state.reason]}</p>
+              <Notice tone="error">{errors[state.reason]}</Notice>
               {state.reason === "expired" || state.reason === "session" ? (
-                <Link className={`${linkClass} justify-self-start`} to="/perfil">Consultar mi perfil</Link>
+                <Link className={linkClass} to="/perfil">Consultar mi perfil</Link>
               ) : (
                 <Button variant="secondary" className="justify-self-start" onClick={checkout.reviewPlan}>Volver a consultar mi plan</Button>
               )}

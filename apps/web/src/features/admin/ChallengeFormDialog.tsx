@@ -1,10 +1,11 @@
-import { Button, Modal } from "@skillcheck/ui";
-import { Formik, Form, Field, type FormikErrors } from "formik";
+import { Button, Modal, Select, TextArea, TextField } from "@skillcheck/ui";
+import { Formik, Form, type FormikErrors } from "formik";
 import type { z } from "zod";
 import type { Challenge } from "../challenges/api";
 import { ApiClientError, apiFetch } from "../../shared/api/http";
 import { useRefreshChallenges } from "./useAdminChallenges";
-import { createChallengeSchema, difficulties, fieldsSchema, objectives } from "./challengeSchema";
+import { challengeOptionLabels, createChallengeSchema, difficulties, fieldsSchema, objectives } from "./challengeSchema";
+import { dialogActionsClass, Notice } from "../../shared/components/PageElements";
 
 type Values = z.infer<typeof createChallengeSchema>;
 const fields = [
@@ -29,7 +30,7 @@ export function ChallengeFormDialog({ challenge, close }: { challenge?: Challeng
     difficulty: challenge?.difficulty ?? "EASY",
     objective: challenge?.objective ?? "PRESENTATION",
   };
-  return <Formik initialValues={initialValues} validate={(values) => {
+  return <Formik initialValues={initialValues} validateOnBlur={false} validate={(values) => {
     const parsed = schema.safeParse(values);
     const errors: FormikErrors<Values> = {};
     if (!parsed.success) for (const issue of parsed.error.issues) errors[issue.path[0] as keyof Values] = issue.message;
@@ -62,25 +63,25 @@ export function ChallengeFormDialog({ challenge, close }: { challenge?: Challeng
       helpers.setStatus("No pudimos guardar el reto. Inténtalo de nuevo.");
     }
   }}>
-    {({ errors, touched, isSubmitting, status }) => <Modal open title={challenge ? "Editar reto" : "Nuevo reto"}
+    {({ errors, touched, isSubmitting, status, getFieldProps }) => <Modal open title={challenge ? "Editar reto" : "Nuevo reto"}
       onOpenChange={(open) => { if (!open && !isSubmitting) close(); }} closeLabel={null}>
-      <Form noValidate>
+      <Form noValidate className="grid gap-ui-md">
         {fields.map(([name, label, choices]) => {
-          const error = touched[name] ? errors[name] : undefined;
-          return <div key={name} className="mb-3 grid gap-1">
-            <label htmlFor={`challenge-${name}`}>{label}</label>
-            <Field className="admin-control" id={`challenge-${name}`} name={name}
-              as={choices ? "select" : name === "description" ? "textarea" : "input"}
-              type={name === "durationSeconds" ? "number" : "text"}
-              disabled={isSubmitting || (name === "id" && Boolean(challenge))}
-              aria-invalid={Boolean(error)} aria-describedby={error ? `challenge-error-${name}` : undefined}>
-              {choices?.map((choice) => <option key={choice} value={choice}>{choice}</option>)}
-            </Field>
-            {error && <p id={`challenge-error-${name}`} role="alert">{error}</p>}
-          </div>;
+          const field = {
+            ...getFieldProps<Values[typeof name]>(name),
+            id: `challenge-${name}`,
+            label,
+            error: touched[name] ? errors[name] : undefined,
+            disabled: isSubmitting || (name === "id" && Boolean(challenge)),
+          };
+          if (choices) return <Select key={name} {...field}>
+            {choices.map((choice) => <option key={choice} value={choice}>{challengeOptionLabels[choice]}</option>)}
+          </Select>;
+          if (name === "description") return <TextArea key={name} {...field} rows={3} />;
+          return <TextField key={name} {...field} type={name === "durationSeconds" ? "number" : "text"} />;
         })}
-        {status && <p role="alert">{status}</p>}
-        <div className="recording-actions">
+        {status && <Notice tone="error">{status}</Notice>}
+        <div className={dialogActionsClass}>
           <Button type="button" variant="secondary" disabled={isSubmitting} onClick={close}>Cancelar</Button>
           <Button type="submit" loading={isSubmitting} disabled={isSubmitting}>Guardar reto</Button>
         </div>

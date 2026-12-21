@@ -3,6 +3,7 @@ export { themeInitScript } from "./themeInitScript";
 export { useTheme, type ResolvedTheme, type Theme, type ThemeContextValue } from "./useTheme";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./components/Button";
 export { TextField, type TextFieldProps } from "./components/TextField";
+export { TextArea, type TextAreaProps } from "./components/TextArea";
 export { Select, type SelectProps } from "./components/Select";
 export { Checkbox, type CheckboxProps } from "./components/Checkbox";
 export { Card, type CardProps } from "./components/Card";

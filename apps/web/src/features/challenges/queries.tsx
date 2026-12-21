@@ -6,6 +6,7 @@ export function useChallengesQuery() {
   return useQuery({
     queryKey: ["challenges"],
     queryFn: ({ signal }) => fetchChallenges(signal),
+    meta: { inlineError: true },
   });
 }
 

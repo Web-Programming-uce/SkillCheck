@@ -74,7 +74,7 @@ describe("Premium page", () => {
     expect(screen.getByText("Creando sesión de prueba…")).toBeDefined();
     response.resolve(HttpResponse.json({ checkoutUrl: testCheckoutUrl, sessionId: "cs_test_fixture" }));
     expect(await screen.findByText("Abriendo Stripe Checkout…")).toBeDefined();
-    expect(externalBrowser.openCheckout).toHaveBeenCalledExactlyOnceWith(testCheckoutUrl);
+    expect(externalBrowser.openCheckout).toHaveBeenCalledExactlyOnceWith(testCheckoutUrl, "cs_test_fixture");
     expect(create).toHaveBeenCalledTimes(1);
     opened.resolve();
     expect(await screen.findByText("Esperando confirmación del plan.")).toBeDefined();

@@ -32,7 +32,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
         {challenge.description}
       </p>
 
-      <dl className="flex flex-wrap gap-x-6 gap-y-3 pt-[1.1rem]">
+      <dl className="flex flex-wrap gap-x-6 gap-y-3 py-[1.1rem]">
         <div className="border-t border-ui-divider pt-3">
           <dt className="text-[0.79rem] text-ui-text-muted">
             Idioma
@@ -58,7 +58,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
 
       <Link
         to={`/retos/${encodeURIComponent(challenge.id)}/grabar`}
-        className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-ui-primary px-4 py-3 text-sm font-semibold text-ui-on-primary transition-colors hover:bg-ui-primary-hover"
+        className="sc-ui-button mt-auto w-full" data-size="sm"
       >
         Practicar
       </Link>

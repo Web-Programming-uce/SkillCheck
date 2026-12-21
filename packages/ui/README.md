@@ -110,6 +110,7 @@ Import components and their prop types from `@skillcheck/ui`. Component styles r
 | --- | --- |
 | `Button` | `variant` accepts `primary`, `secondary`, `ghost`, or `danger`. `size` accepts `sm`, `md`, or `lg`. `loading` sets `aria-busy` and disables native activation. Keep a meaningful button label while loading. The default type is `button`. |
 | `TextField` | Native input props with `label`, `helpText`, and `error`. Use `type`, `autoComplete`, and `inputMode` as needed. |
+| `TextArea` | Native multiline input props with the same label, help, and error associations as `TextField`. |
 | `Select` | Native select props and option children with `label`, `helpText`, and `error`. |
 | `Checkbox` | Native checkbox props with `label`, `helpText`, and `error`. Use `checked` or `defaultChecked`. |
 | `Card` | A styled container accepting native div props. Supply the heading and other semantics in its children. |

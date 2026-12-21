@@ -3,6 +3,17 @@ import { z } from "zod";
 export const difficulties = ["EASY", "MEDIUM", "HARD"] as const;
 export const objectives = ["PRESENTATION", "INTERVIEW", "GROUP"] as const;
 
+export const challengeOptionLabels = {
+  ES: "Español",
+  EN: "Inglés",
+  EASY: "Fácil",
+  MEDIUM: "Media",
+  HARD: "Difícil",
+  PRESENTATION: "Presentación",
+  INTERVIEW: "Entrevista",
+  GROUP: "Trabajo en equipo",
+} as const;
+
 export const fieldsSchema = z.object({
   title: z.string().trim().min(1, "Escribe el título").max(200, "Usa hasta 200 caracteres"),
   description: z.string().max(2000, "Usa hasta 2000 caracteres"),

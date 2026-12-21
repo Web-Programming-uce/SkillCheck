@@ -165,9 +165,9 @@ export function usePremiumCheckout(ownerId: string, cancelledReturn: boolean) {
     if (!canStart || !current() || !navigator.onLine || queries.isMutating({ mutationKey: creationKey, exact: true })) return;
     setVerificationUnavailable(false);
     setState({ kind: "creating" });
-    let url: string;
+    let createdSession: Awaited<ReturnType<typeof createCheckoutSession>>;
     try {
-      ({ checkoutUrl: url } = await create.mutateAsync());
+      createdSession = await create.mutateAsync();
     } catch (error) {
       if (current()) {
         const unavailable = error instanceof ApiClientError && [404, 405, 501, 503].includes(error.status);
@@ -186,7 +186,7 @@ export function usePremiumCheckout(ownerId: string, cancelledReturn: boolean) {
     }
     setState({ kind: "redirecting", checkout: nextCheckout });
     try {
-      await externalBrowser.openCheckout(url);
+      await externalBrowser.openCheckout(createdSession.checkoutUrl, createdSession.sessionId);
       if (current() && Date.now() < nextCheckout.deadline) setState({ kind: "pending", checkout: nextCheckout });
     } catch (error) {
       forgetCheckout(nextCheckout);
