@@ -16,10 +16,14 @@ minimumReleaseAgeExclude:
 # Development tooling fixes (WP-113). These packages reach the graph only through
 # eslint (@eslint/*) and @capacitor/cli; neither ships to a runtime image.
 # cross-spawn <7.1.0 is a Windows command-injection (GHSA-ghv9-86vm-4v8m) and
-# tar 7.x carries 21 advisories fixed only in 8.x. Revisit once eslint and
-# @capacitor/cli raise their own ranges. zod is a web runtime dependency pulled
-# by a transitive package; 4.6.6 patches the memory-exhaustion advisory.
+# tar 7.x carries 21 advisories fixed only in 8.x. plist <5.0.1 has uncontrolled
+# recursion in its binary plist parser (GHSA-rwwr-mcmf-whxp, HIGH); 5.0.1 is the
+# patched release and requires Node >=18, covered by the repository engine.
+# Revisit once eslint and @capacitor/cli raise their own ranges. zod is a web
+# runtime dependency pulled by a transitive package; 4.6.6 patches the
+# memory-exhaustion advisory.
 overrides:
   cross-spawn: ^7.1.2
+  plist: ^5.0.1
   tar: ^8.1.7
   zod: ^4.6.6
