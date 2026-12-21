@@ -15,6 +15,7 @@ minimumReleaseAgeExclude:
 
 # Development tooling fixes (WP-113). These packages reach the graph only through
 # eslint (@eslint/*) and @capacitor/cli; neither ships to a runtime image.
+# plist 3.1.1 is vulnerable to the binary-plist parser denial of service.
 # cross-spawn <7.1.0 is a Windows command-injection (GHSA-ghv9-86vm-4v8m) and
 # tar 7.x carries 21 advisories fixed only in 8.x. plist <5.0.1 has uncontrolled
 # recursion in its binary plist parser (GHSA-rwwr-mcmf-whxp, HIGH); 5.0.1 is the
