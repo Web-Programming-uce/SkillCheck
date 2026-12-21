@@ -108,6 +108,19 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Require an unused SHA tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          reference="docker.io/$DOCKERHUB_NAMESPACE/$IMAGE:sha-$GITHUB_SHA"
+          if result=$(docker buildx imagetools inspect "$reference" 2>&1); then
+            echo "A SHA tag already exists. Preserve it and use a new reviewed candidate."
+            exit 1
+          fi
+          if [[ "$result" != "ERROR: $reference: not found" ]]; then
+            echo "Could not verify that the SHA tag is unused."
+            exit 1
+          fi
       - uses: docker/build-push-action@v6
         id: build
         if: matrix.image != 'skillcheck-web'
@@ -117,6 +130,7 @@ jobs:
           platforms: ${{ vars.QA_EC2_PLATFORM }}
           push: true
           tags: docker.io/${{ vars.DOCKERHUB_NAMESPACE }}/${{ matrix.image }}:sha-${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
           build-args: SKILLCHECK_BUILD_SHA=${{ github.sha }}
       - uses: docker/build-push-action@v6
         id: web-build
@@ -127,6 +141,10 @@ jobs:
           platforms: ${{ vars.QA_EC2_PLATFORM }}
           push: true
           tags: docker.io/${{ vars.DOCKERHUB_NAMESPACE }}/${{ matrix.image }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            edu.uce.skillcheck.oidc.issuer=${{ env.QA_OIDC_AUTHORITY }}
+            edu.uce.skillcheck.oidc.client-id=${{ env.QA_OIDC_CLIENT_ID }}
           build-args: |
             VITE_DEPLOYMENT_ENV=qa
             VITE_AUTH_MODE=oidc
@@ -141,7 +159,10 @@ jobs:
         run: |
           [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           jq -n --arg image "docker.io/$DOCKERHUB_NAMESPACE/$IMAGE" --arg digest "$DIGEST" --arg tag "sha-$GITHUB_SHA" \
-            '{image:$image, digest:$digest, tag:$tag, reference:($image+"@"+$digest)}' > digest.json
+            --arg kind "$IMAGE" --arg issuer "$QA_OIDC_AUTHORITY" --arg client "$QA_OIDC_CLIENT_ID" \
+            --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            '{image:$image, digest:$digest, tag:$tag, reference:($image+"@"+$digest), run_id:$run, run_attempt:$attempt}
+            + (if $kind == "skillcheck-web" then {configuration:{issuer:$issuer,client_id:$client}} else {} end)' > digest.json
       - uses: actions/upload-artifact@v4
         with:
           name: digest-${{ matrix.image }}
@@ -164,7 +185,12 @@ jobs:
         shell: bash
         run: |
           jq -s --arg commit "$GITHUB_SHA" --arg platform "$EC2_PLATFORM" \
-            'if length == 3 then {environment:"QA", commit:$commit, platform:$platform, images:.} else error("Expected three image digests") end' \
+            --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            'if length == 3 and all(.[]; .run_id == $run and .run_attempt == $attempt) then
+              {schema:2, environment:"QA", commit:$commit, platform:$platform, run_id:$run, run_attempt:$attempt,
+              configuration:([.[] | .configuration | select(. != null)] | if length == 1 then .[0] else error("Expected the Web configuration") end),
+              images:map(del(.configuration,.run_id,.run_attempt))}
+            else error("Expected three image digests from this attempt") end' \
             digests/*/digest.json > deployment-manifest.json
       - uses: actions/upload-artifact@v4
         with:
