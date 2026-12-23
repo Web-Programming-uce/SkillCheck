@@ -21,9 +21,14 @@ minimumReleaseAgeExclude:
 # repository engine; tar 7.x carries 21 advisories fixed only in 8.x. Revisit
 # once eslint and @capacitor/cli raise their own ranges. zod is a web runtime
 # dependency pulled by a transitive package; 4.6.6 patches the memory-exhaustion
-# advisory.
+# advisory. css-select 7 and domutils 4.1 reach the graph only through
+# astro > svgo at build time; domutils <=4.0.2 has GHSA-42h4-gpjh-8xhf and
+# GHSA-67qx-9g9r-35qr (HIGH) and css-select 6 still requires domutils 3. Remove
+# both entries once svgo raises its own range.
 overrides:
   cross-spawn: ^7.1.2
+  css-select: ^7.0.0
+  domutils: ^4.1.0
   plist: ^5.0.1
   tar: ^8.1.7
   zod: ^4.6.6
