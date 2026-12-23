@@ -23,3 +23,47 @@ vulnerabilities:
       Spring Boot 3.5. The fix ships in 7.0.9 (Spring Boot 4.x). The gateway does
       not expose the affected header handling path.
     expired_at: 2027-03-31
+  # Proposed in PR #106. Approval pending.
+  - id: CVE-2026-59414
+    statement: >-
+      No open source fix exists on the Spring Boot 3.5 line; the patched releases
+      are 4.0.10 and 4.1.3. The affected EndpointRequest and PathRequest matchers
+      are not used. Core defines its own path rules and denies by default; the
+      gateway has no Spring Security.
+    expired_at: 2027-03-31
+  - id: CVE-2026-47889
+    statement: >-
+      No open source fix exists on the Spring Framework 6.2 line managed by Spring
+      Boot 3.5; the patched release is 7.0.9 (Spring Boot 4.x). It needs WebFlux on
+      the Jetty 12 adapter. The gateway runs on Reactor Netty, core runs on Tomcat,
+      and Jetty is not in the resolved inventory.
+    expired_at: 2027-03-31
+  - id: CVE-2026-59284
+    statement: >-
+      No open source fix exists on the Spring Cloud Commons 4.3 line; the patched
+      release is 5.0.3 (Spring Boot 4.x). It needs a writable /actuator/env
+      endpoint. The gateway exposes only health, and /actuator/env returns 404.
+    expired_at: 2027-03-31
+  - id: CVE-2026-59313
+    statement: >-
+      No open source fix exists on the Spring Framework 6.2 line managed by Spring
+      Boot 3.5; the patched release is 7.0.9 (Spring Boot 4.x). It needs Server-Sent
+      Events from the functional web framework. Core has only annotated controllers
+      and no RouterFunction, ServerResponse or SseEmitter.
+    expired_at: 2027-03-31
+  - id: CVE-2026-59282
+    statement: >-
+      No open source fix exists on the Spring Framework 6.2 line managed by Spring
+      Boot 3.5; the patched release is 7.0.9 (Spring Boot 4.x). It needs
+      user-supplied property paths bound to an object with a self-populating list.
+      Core controllers read simple parameters and JSON bodies only; there is no form
+      or model binding, and the gateway has no controllers.
+    expired_at: 2027-03-31
+  - id: CVE-2026-47893
+    statement: >-
+      No open source fix exists on the Spring Framework 6.2 line managed by Spring
+      Boot 3.5; the patched release is 7.0.9 (Spring Boot 4.x). The gateway
+      WebSocket route reaches the affected code, but
+      server.error.include-message=never keeps the exception reason out of the
+      response. GatewayExposureTest checks it.
+    expired_at: 2027-03-31
