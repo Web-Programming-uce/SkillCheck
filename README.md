@@ -4,6 +4,97 @@
 
 SkillCheck is a Universidad Central del Ecuador project for practicing oral communication. It is designed for students preparing presentations and job seekers preparing interviews. The current development baseline includes authenticated practice, consent and recording, attempt history, a dashboard and challenge administration. Scoring uses synthetic transcription and deterministic rules. Real speech evaluation and packaged client acceptance remain open.
 
+## Web Programming final project · Astro landing page
+
+The Web Programming final project, **Research and Implementation of Astro Framework**, applies Astro to the public SkillCheck landing page in [`apps/site/`](apps/site/). The site explains SkillCheck to students, teachers and evaluators through four static routes. It is a separate static application inside the SkillCheck workspace and does not call the API or expose account data.
+
+| Item | Details |
+| --- | --- |
+| **Public URL** | **Pending WP-324 deployment.** No public URL is claimed here until the deployed landing page is verified; update this row with the HTTPS URL before final submission. |
+| **Source code** | [`apps/site/`](apps/site/) (Astro 7.5.1 + Tailwind CSS 4.3.5 + TypeScript); setup notes in [`apps/site/README.md`](apps/site/README.md) |
+| **Local preview** | `http://localhost:4321/` after starting the development server |
+| **Build output** | `apps/site/dist/` (static HTML, CSS and hashed font assets) |
+| **Site evidence** | [`docs/sprint-4/evidence/SK-303.md`](docs/sprint-4/evidence/SK-303.md) and the `static-site` GitHub Actions job |
+| **Course space** | [Jira WP project](https://uce-group-webprogramming.atlassian.net/browse/WP-321) · [Confluence WP space](https://uce-group-webprogramming.atlassian.net/wiki/spaces/WP) |
+
+### Public routes
+
+| Route | Content |
+| --- | --- |
+| `/` | Landing page with the SkillCheck proposal and calls to action |
+| `/como-funciona/` | How challenge selection, microphone consent and review work |
+| `/planes/` | Spanish Free plan and English Premium demonstration |
+| `/documentacion/` | Public guidance on permissions, evaluation and account history |
+
+### Requirements
+
+- Git.
+- Node.js 24 (`.nvmrc`; the workspace accepts Node.js `>=22.0.0 <25.0.0`).
+- pnpm 12.25.1 enabled through Corepack (`corepack enable`).
+- Optional: Docker Engine and Docker Compose 2.24.4+ for the containerized static deployment.
+- No API keys, tokens or accounts are required to build or serve the public landing page.
+
+### Install and run locally
+
+From the repository root:
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm --filter @skillcheck/site dev
+```
+
+Open `http://localhost:4321/`. The `dev` script launches `astro dev` for the public site only; the full monorepo demo described in [Quick start](#quick-start) is separate.
+
+### Build and verify
+
+```sh
+pnpm --filter @skillcheck/site check    # astro check + contrast check + production build
+pnpm --filter @skillcheck/site build    # static output in apps/site/dist/
+pnpm --filter @skillcheck/site preview  # serve the production build locally
+```
+
+`check` must pass before a change is proposed. The site emits static HTML plus public assets; the build output is generated and is not committed.
+
+### Deployment
+
+Astro is configured with `output: "static"`, so the landing page can be published to any HTTPS static host or CDN, or served by the repository's Nginx container.
+
+**Static hosting or CDN:** run the build, then upload the contents of `apps/site/dist/` to the hosting provider. Configure the host to serve folder-style routes (`/como-funciona/`, `/planes/`, `/documentacion/`) and keep HTTPS enabled.
+
+**Container (repository procedure):**
+
+```sh
+docker build -f apps/site/Dockerfile -t skillcheck-public-site .
+docker run --rm -p 8080:80 skillcheck-public-site
+```
+
+The multi-stage image builds with Node 24 and serves `apps/site/dist/` with Nginx 1.30 Alpine using [`apps/site/nginx.conf`](apps/site/nginx.conf). The configuration enables `try_files`, clickjacking protection and a strict Content-Security-Policy for the static assets. After publication, verify all four routes, the TLS certificate and the response headers, then replace the **Public URL** row above with the verified URL.
+
+### Technologies used in the landing page
+
+| Technology | Role in the landing page |
+| --- | --- |
+| Astro 7.5.1 | Static site generator, file-based routing, `.astro` components, layouts and scoped styles |
+| Tailwind CSS 4.3.5 + `@tailwindcss/vite` | Utility classes and CSS-first theme configuration through the Vite plugin |
+| TypeScript 5.9.3 + `@astrojs/check` 0.9.12 | Typed component props and static diagnostics |
+| `@skillcheck/ui` workspace package | Shared semantic colour tokens, typography and light/dark theme support |
+| Poppins (self-hosted) | Local font files served from the site build; no external font request |
+| Nginx 1.30 Alpine + Docker | Reproducible static container runtime with security headers |
+| Node.js 24 + pnpm 12.25.1 | Workspace dependency management and build tooling |
+
+### Final-project roles and contributions
+
+| Task | Member | Scope |
+| --- | --- | --- |
+| WP-321 | Dennis Bermeo | Framework theory: what Astro is and how it works (sections 4.1–4.2) |
+| WP-322 | Jostin Lemache | Astro basics (section 4.4) and technical report consolidation |
+| WP-323 | Jordan Sanchez | Implementation procedure, repository administration and README (section 4.3) |
+| WP-324 | José Cuadro | Landing Page architecture, components and deployment |
+| WP-325 | Darwin Toapanta | Interactive island, SEO, accessibility, Lighthouse evaluation and video |
+
+The git history of this repository records commits from all five members. The repository is public for read access, and collaborator `JuanGuevara90` holds administrator permission. No secrets, tokens or credentials are to be committed; `.gitleaksignore` contains only a reviewed false-positive suppression for a synthetic test fixture.
+
 ## Sprint 4 · 14–18 December 2026
 
 Start with the [R01–R26 ledger](docs/requirements/SkillCheck_Master_Specification.md#135-week-4-requirement-ledger), [university matrix](docs/requirements/university-compliance-matrix.md) and [story evidence convention](docs/sprint-4/evidence/README.md). The [Next.js rendering lab](apps/rendering-lab/README.md) demonstrates the five rendering modes independently of the React product. [Native evidence](docs/sprint-4/evidence/SK-408.md) covers Windows DEV with synthetic input and an Android microphone probe. Authenticated Android and live QA remain pending. Follow the [QA runbook](docs/workflow/QA_RUNBOOK.md) before reporting deployment or platform parity.
@@ -45,8 +136,8 @@ The [Master Specification](docs/requirements/SkillCheck_Master_Specification.md)
 ## Quick start
 
 ```sh
-git clone https://github.com/Web-Programming-uce/Web-Programming-Doc-Work.git
-cd Web-Programming-Doc-Work
+git clone https://github.com/Web-Programming-uce/SkillCheck.git
+cd SkillCheck
 node scripts/demo.mjs start
 ```
 
@@ -77,7 +168,8 @@ Gateway catalog: `http://127.0.0.1:8081/api/v1/challenges`. Gateway health: `htt
 | `apps/api/` | Maven parent with Core and Gateway modules |
 | `apps/web/` | Shared React/Vite client integration point |
 | `apps/mobile/`, `apps/desktop/` | Capacitor Android and Tauri Windows wrappers |
-| `apps/site/`, `packages/` | Reserved site and shared package areas |
+| `apps/site/` | Public Astro landing page (Astro 7.5.1, Tailwind CSS 4.3.5, shared `@skillcheck/ui` tokens) |
+| `packages/` | Shared workspace packages, including `@skillcheck/ui` tokens, fonts and Tailwind theme |
 | `infra/` | Compose, Nginx, digest-based deployment and EC2 instructions |
 | `scripts/`, `tests/smoke/` | Demo launcher, repository checks and integration tests |
 | `.github/workflows/`, `docs/` | CI, publication, requirements, decisions and evidence |
@@ -91,6 +183,7 @@ Gateway catalog: `http://127.0.0.1:8081/api/v1/challenges`. Gateway health: `htt
 | Spring Cloud Gateway WebFlux | Reactive API routing, CORS and health checks |
 | Nginx, Docker and Compose | Same-origin proxy, round-robin distribution and repeatable service topology |
 | React, TypeScript and Vite | One planned shared client build with typed API integration and reusable components |
+| Astro 7.5.1, Tailwind CSS 4.3.5 and TypeScript | Static public landing page in `apps/site/` with shared UI tokens and self-hosted Poppins typography |
 | Capacitor and Tauri 2 | Native wrappers for the shared web build using platform WebViews |
 | Node.js, pnpm, Python and GitHub Actions | Local tooling, frozen workspace dependencies, portable smoke checks and CI |
 
