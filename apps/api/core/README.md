@@ -57,6 +57,8 @@ Errors are returned as JSON (`timestamp`, `status`, `error`, `message`, `path`) 
 | `STRIPE_CANCEL_URL` | (not committed) | Approved HTTPS cancel URL, for example `https://app.example/#/premium?checkout=cancelled` |
 | `STRIPE_AMOUNT_CENTS` | `990` | One-off test-mode price in the smallest currency unit |
 | `STRIPE_CURRENCY` | `usd` | ISO currency code of the one-off test price |
+| `WEEKLY_SUMMARY_WEBHOOK_URL`, `WEEKLY_SUMMARY_WEBHOOK_SECRET` | (not committed) | n8n webhook and HMAC-SHA256 secret of the [weekly event](../../../infra/n8n/README.md). If either is empty, nothing is sent |
+| `WEEKLY_SUMMARY_CRON`, `WEEKLY_SUMMARY_ZONE` | `0 0 8-20 * * MON`, `America/Guayaquil` | Schedule and time zone of the weekly event |
 | `REDIS_HOST` | `localhost` | Redis host used by the catalog cache when `CATALOG_CACHE_ENABLED=true` |
 | `REDIS_PORT` | `6379` | Redis port used by the catalog cache |
 | `REDIS_PASSWORD` | (not committed) | Redis password; the datastores overlay supplies it from `infra/.env` |
@@ -176,7 +178,7 @@ Run from `apps/api` (the Maven parent):
 ./mvnw -B verify            # Linux / macOS
 ```
 
-The default Maven suite includes unit and WebMvc contracts. Run AttemptPostgresIT explicitly
+The default Maven suite includes unit and WebMvc contracts. Run AttemptPostgresIT and WeeklySummaryPostgresIT explicitly
 against a disposable loopback PostgreSQL database and an empty private audio directory. Supply
 SKILLCHECK_TEST_POSTGRES_URL, SKILLCHECK_TEST_POSTGRES_USER, SKILLCHECK_TEST_POSTGRES_PASSWORD and
 SKILLCHECK_TEST_AUDIO_PATH from the local test fixture. This suite creates separate test schemas and
@@ -184,7 +186,7 @@ checks concurrent upload, evaluation recovery, ownership, audio retention, billi
 historical Flyway upgrade.
 
 ```powershell
-mvn -B -f apps/api/pom.xml -pl core -am -Dtest=AttemptPostgresIT test
+mvn -B -f apps/api/pom.xml -pl core -am '-Dtest=AttemptPostgresIT,WeeklySummaryPostgresIT' test
 ```
 
 ## Run locally

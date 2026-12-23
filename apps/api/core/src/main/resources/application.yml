@@ -94,6 +94,12 @@ skillcheck:
       # One-off test-mode price configured inline, so no dashboard Price ID is required.
       amount-cents: ${STRIPE_AMOUNT_CENTS:990}
       currency: ${STRIPE_CURRENCY:usd}
+  weekly-summary:
+    # Signed weekly event for the n8n workflow (R20). An empty URL or secret turns the producer off.
+    webhook-url: ${WEEKLY_SUMMARY_WEBHOOK_URL:}
+    webhook-secret: ${WEEKLY_SUMMARY_WEBHOOK_SECRET:}
+    cron: ${WEEKLY_SUMMARY_CRON:0 0 8-20 * * MON}
+    zone: ${WEEKLY_SUMMARY_ZONE:America/Guayaquil}
   cache:
     # Catalog cache is enabled by the datastores overlay only; otherwise a no-op manager is used.
     enabled: ${CATALOG_CACHE_ENABLED:false}
