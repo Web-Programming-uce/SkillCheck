@@ -353,6 +353,11 @@ jobs:
       POSTGRES_SERVICE: ${{ vars.CI_POSTGRES_SERVICE || 'postgres' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Create a disposable database password
+        run: |
+          value=$(openssl rand -hex 24)
+          echo "::add-mask::$value"
+          echo "POSTGRES_PASSWORD=$value" >> "$GITHUB_ENV"
       - name: Validate and start stack
         run: |
           docker compose config --quiet

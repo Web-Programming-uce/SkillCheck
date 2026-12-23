@@ -82,7 +82,7 @@ test("page handles the largest integer", { todo: OUTAGE }, async () => {
   assertNoServerError(await search({ page: "2147483647", size: "50" }));
 });
 
-test("two invalid searches do not interrupt the API for other requests", { todo: OUTAGE }, async () => {
+test("two invalid searches do not interrupt the API for other requests", async () => {
   await search({ language: "a\0b" });
   await search({ language: "a\0b" });
   const others = [];
