@@ -47,6 +47,7 @@ The [Master Specification](docs/requirements/SkillCheck_Master_Specification.md)
 ```sh
 git clone https://github.com/Web-Programming-uce/Web-Programming-Doc-Work.git
 cd Web-Programming-Doc-Work
+cp infra/.env.example infra/.env   # then set POSTGRES_PASSWORD to a disposable value
 node scripts/demo.mjs start
 ```
 

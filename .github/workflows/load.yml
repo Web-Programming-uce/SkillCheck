@@ -29,6 +29,7 @@ jobs:
       # DEV-only placeholder values from infra/.env.example; no real secrets.
       SKILLCHECK_COMPOSE_FILES: infra/compose.datastores.yaml
       SKILLCHECK_GATEWAY_RATE_LIMIT_ENABLED: "false"
+      POSTGRES_PASSWORD: change-me-dev-only
       REDIS_PASSWORD: change-me-dev-only
       MONGO_ROOT_USERNAME: change-me-dev-only
       MONGO_ROOT_PASSWORD: change-me-dev-only

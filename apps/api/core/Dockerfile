@@ -26,8 +26,9 @@ WORKDIR /app
 RUN addgroup -S skillcheck && adduser -S -G skillcheck -H -s /sbin/nologin skillcheck
 
 # Audio storage root (AUDIO_STORAGE_PATH). A new named volume copies this ownership, so the
-# non-root user can write uploads shared by both replicas.
-RUN mkdir -p /data/audio && chown skillcheck:skillcheck /data/audio
+# non-root user can write uploads shared by both replicas, and mode, so other users cannot list or
+# read them. A volume that already has files keeps its own mode (see infra/README.md).
+RUN mkdir -p /data/audio && chown skillcheck:skillcheck /data/audio && chmod 750 /data/audio
 
 COPY --from=build --chown=skillcheck:skillcheck /workspace/core/target/skillcheck-core.jar /app/app.jar
 

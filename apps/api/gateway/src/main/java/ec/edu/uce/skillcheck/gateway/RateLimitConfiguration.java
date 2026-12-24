@@ -1,5 +1,6 @@
 package ec.edu.uce.skillcheck.gateway;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
@@ -13,6 +14,8 @@ import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
@@ -57,19 +60,37 @@ class RateLimitConfiguration {
     GlobalFilter apiRateLimitFilter(
             RequestRateLimiterGatewayFilterFactory factory,
             RedisRateLimiter skillcheckRedisRateLimiter,
-            KeyResolver clientIpKeyResolver) {
+            KeyResolver clientIpKeyResolver,
+            @Value("${skillcheck.gateway.rate-limit.replenish-rate}") int replenishRate,
+            @Value("${skillcheck.gateway.rate-limit.requested-tokens}") int requestedTokens) {
         GatewayFilter limiter = factory.apply(config -> config
                 .setRateLimiter(skillcheckRedisRateLimiter)
                 .setKeyResolver(clientIpKeyResolver));
-        return new ApiRouteRateLimitFilter(limiter);
+        return new ApiRouteRateLimitFilter(limiter, retryAfterSeconds(replenishRate, requestedTokens));
     }
 
-    private record ApiRouteRateLimitFilter(GatewayFilter limiter) implements GlobalFilter, Ordered {
+    /** Seconds until an empty bucket holds enough tokens for one request, rounded up to at least 1. */
+    static long retryAfterSeconds(int replenishRate, int requestedTokens) {
+        return Math.max(1, Math.ceilDiv((long) requestedTokens, replenishRate));
+    }
+
+    private record ApiRouteRateLimitFilter(GatewayFilter limiter, long retryAfterSeconds) implements GlobalFilter, Ordered {
         @Override
         public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
             Route route = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR);
             if (route != null && API_ROUTE_ID.equals(route.getId())) {
-                return limiter.filter(exchange, chain);
+                // Only the limiter's own 429 gets the header; a 429 sent by Core is passed on unchanged.
+                AtomicBoolean forwarded = new AtomicBoolean();
+                exchange.getResponse().beforeCommit(() -> Mono.fromRunnable(() -> {
+                    if (!forwarded.get() && exchange.getResponse().getStatusCode() == HttpStatus.TOO_MANY_REQUESTS) {
+                        exchange.getResponse().getHeaders()
+                                .set(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds));
+                    }
+                }));
+                return limiter.filter(exchange, allowed -> {
+                    forwarded.set(true);
+                    return chain.filter(allowed);
+                });
             }
             return chain.filter(exchange);
         }

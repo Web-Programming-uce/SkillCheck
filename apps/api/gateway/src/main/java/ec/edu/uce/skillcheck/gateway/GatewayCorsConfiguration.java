@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsWebFilter;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
@@ -24,7 +25,7 @@ class GatewayCorsConfiguration {
         cors.setAllowedOrigins(origins);
         cors.setAllowedMethods(List.of("GET", "HEAD", "OPTIONS", "POST", "PUT", "DELETE"));
         cors.setAllowedHeaders(List.of("Accept", "Content-Type", "Authorization", "Idempotency-Key"));
-        cors.setExposedHeaders(List.of(RequestIdFilter.HEADER, "Location"));
+        cors.setExposedHeaders(List.of(RequestIdFilter.HEADER, "Location", HttpHeaders.RETRY_AFTER));
         // Bearer tokens travel in the Authorization header; cookies are never accepted.
         cors.setAllowCredentials(false);
         cors.setMaxAge(600L);

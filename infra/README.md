@@ -4,7 +4,15 @@ Dennis retains WP-91 ownership. Darwin Toapanta implemented this emergency recov
 
 ## DEV and CI
 
-Use Docker Engine and Compose 2.24.4 or newer. The default project is `skillcheck-dev`, with loopback ports 8081 for the gateway and 8080 for web. Database, core and balancer ports stay internal.
+Use Docker Engine and Compose 2.24.4 or newer. `POSTGRES_PASSWORD` is required and has no default. Create the private, Git-ignored `infra/.env` once and set a disposable value:
+
+```sh
+cp infra/.env.example infra/.env   # then set POSTGRES_PASSWORD, for example with: openssl rand -hex 24
+```
+
+PostgreSQL applies the password only when it creates its volume. A `postgres-data` volume created before this rule still has the old synthetic default, `skillcheck-dev-only`. Set that value in `infra/.env` to keep the data, or remove the DEV volume and start again with a new password.
+
+The default project is `skillcheck-dev`, with loopback ports 8081 for the gateway and 8080 for web. Database, core and balancer ports stay internal.
 
 ```sh
 node scripts/demo.mjs start
@@ -25,10 +33,10 @@ Request path: `web` Nginx (`infra/nginx/web.conf`) → `gateway` (Spring Cloud G
 | REST | all hops, `/api/v1/**` | Keep-alive upstream connections (`Connection ""`); gateway response timeout 10 s; load balancer retries the other replica on error/timeout. |
 | WebSocket | all hops, `/ws/**` | Gateway route `skillcheck-ws` to `${GATEWAY_WS_UPSTREAM_URL:-ws://load-balancer:8080}` (the `ws://` scheme enables the upgrade). Nginx `/ws/` locations set `Upgrade`/`Connection "upgrade"` and 3600 s read/send timeouts. The gateway's 10 s HTTP response timeout does not close WebSocket sessions (verified idle for 30 s). Each socket stays on the replica that accepted it; Core events are replica-local (see the Core README). |
 | Body size | both Nginx `/api/v1/` | `client_max_body_size 12m`, matching Core multipart limits (10 MB file, 12 MB request). Larger bodies get `413` from the web Nginx before reaching the gateway. |
-| CORS | gateway, `/api/v1/**` | Exact allowlist `GATEWAY_ALLOWED_ORIGINS`; methods `GET, HEAD, OPTIONS, POST, PUT, DELETE`; headers `Accept, Content-Type, Authorization, Idempotency-Key`; exposed `X-Request-Id, Location`; no credentials. |
+| CORS | gateway, `/api/v1/**` | Exact allowlist `GATEWAY_ALLOWED_ORIGINS`; methods `GET, HEAD, OPTIONS, POST, PUT, DELETE`; headers `Accept, Content-Type, Authorization, Idempotency-Key`; exposed `X-Request-Id, Location, Retry-After`; no credentials. |
 | WebSocket origins | Core | Core checks `Origin` on `/ws/attempts` itself. Proxies forward the browser `Origin` unchanged. DEV accepts Vite on `http://127.0.0.1:5173` and `http://localhost:5173` for REST CORS and WebSocket. |
 | Request ID | gateway | `X-Request-Id` is kept when it is a valid UUID, otherwise replaced by a new UUID; it is sent to Core and returned to the client (also on `429`). |
-| Shared audio | `core-a`, `core-b` | Named volume `audio-data` at `/data/audio` (`AUDIO_STORAGE_PATH`). The Core image creates `/data/audio` owned by the non-root `skillcheck` user, so a new volume is writable. |
+| Shared audio | `core-a`, `core-b` | Named volume `audio-data` at `/data/audio` (`AUDIO_STORAGE_PATH`). The Core image creates `/data/audio` owned by the non-root `skillcheck` user with mode `750`, so a new volume is writable by Core and closed to other users. An existing volume keeps its mode; close it once with `docker compose -f infra/compose.yaml exec core-a chmod 750 /data/audio`. |
 
 ### Security headers (`web.conf`)
 
@@ -58,7 +66,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 | `SKILLCHECK_GATEWAY_RATE_LIMIT_REQUESTED_TOKENS` | `1` | Cost of one request |
 | `SKILLCHECK_GATEWAY_RATE_LIMIT_TRUSTED_PROXIES` | `web` | Internal proxy hosts/IPs whose `X-Forwarded-For` is trusted |
 
-Rejected requests get `429` with `X-RateLimit-Remaining`, `X-RateLimit-Burst-Capacity`, `X-RateLimit-Replenish-Rate` and `X-RateLimit-Requested-Tokens`.
+Rejected requests get `429` with `Retry-After` (whole seconds until the bucket holds the cost of one request, at least 1), `X-RateLimit-Remaining`, `X-RateLimit-Burst-Capacity`, `X-RateLimit-Replenish-Rate` and `X-RateLimit-Requested-Tokens`.
 
 - **Fail-open.** If Redis is unreachable, Spring Cloud Gateway 4.3.5 `RedisRateLimiter` logs `Error calling rate limiter lua` and **allows** the request (`X-RateLimit-Remaining: -1`). Redis timeouts are 500 ms, so each request is delayed by up to about 0.5 s while Redis is down; monitor that log as an alert.
 - **Health is independent of Redis.** `management.health.redis.enabled` is always `false`. Because the limiter fails open, a Redis outage must not mark the gateway `DOWN` and make Compose or a load balancer remove a gateway that still serves traffic.

@@ -102,7 +102,7 @@ class GatewayRoutingTest {
                 .header(HttpHeaders.ORIGIN, "https://localhost")
                 .exchange().expectStatus().isOk()
                 .expectHeader().value(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, exposed ->
-                        assertThat(exposed).contains("X-Request-Id").contains("Location"));
+                        assertThat(exposed).contains("X-Request-Id").contains("Location").contains("Retry-After"));
     }
 
     @Test

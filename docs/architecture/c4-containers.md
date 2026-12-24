@@ -88,7 +88,7 @@ flowchart TB
 | Microfrontends | Module Federation | `PROPUESTO` (Master A-03 requires ratification) | Master §4.2, §5 |
 | Nginx web ingress | `nginx:1.28-alpine`, security headers, 12 MB body limit | `IMPLEMENTADO` | `infra/nginx/web.conf`, service `web` in `infra/compose.yaml`; WP-105, PR #29 |
 | API gateway | Spring Cloud Gateway (WebFlux) | `IMPLEMENTADO` | `apps/api/gateway/`; routes `/api/v1/**`, `/ws/**`; WP-105, PR #29 |
-| Load balancer (local) | `nginx:1.28-alpine` round robin, `proxy_next_upstream` | `IMPLEMENTADO` | `infra/nginx/load-balancer.conf`; WP-105 |
+| Load balancer (local) | `nginx:1.30-alpine` as uid 101, round robin, `proxy_next_upstream` | `IMPLEMENTADO` | `infra/nginx/load-balancer.conf`; WP-105 |
 | Load balancer (cloud) | AWS Application Load Balancer | `PLANIFICADO` | Master §4.3, §8.4, A-08 |
 | Compute (cloud) | AWS EC2 | `PLANIFICADO` as target; Sprint 2 QA host is recorded in the Master, not verified by this task | Master §13.1; `infra/README.md` |
 | Edge | Cloudflare | `PLANIFICADO` | Master §8.1, A-16 |
