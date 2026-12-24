@@ -136,6 +136,7 @@ jobs:
           python3 scripts/check_coverage_floors.py "$BASE_SHA"
       - run: pnpm run check:repo
       - run: node --check scripts/demo.mjs
+      - run: node --test infra/n8n/weekly-practice-summary.test.mjs
       - run: python3 -m unittest discover -s tests/smoke
       - run: pnpm -r --filter '!@skillcheck/desktop' --if-present run check
 

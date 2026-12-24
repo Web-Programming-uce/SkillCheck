@@ -1,0 +1,23 @@
+# Connects both Core replicas to the local n8n (WP-245). DEV only: apply after compose.yaml and
+# compose.automation.yaml in one project. See infra/n8n/README.md.
+x-weekly-summary: &weekly-summary
+  WEEKLY_SUMMARY_WEBHOOK_URL: http://n8n:5678/webhook/weekly-practice-summary
+  WEEKLY_SUMMARY_WEBHOOK_SECRET: ${SKILLCHECK_N8N_WEBHOOK_SECRET:?Set it}
+  WEEKLY_SUMMARY_CRON: ${WEEKLY_SUMMARY_CRON:-0 0 8-20 * * MON}
+
+services:
+  core-a:
+    environment: *weekly-summary
+    networks: [automation]
+
+  core-b:
+    environment: *weekly-summary
+    networks: [automation]
+
+  # n8n joins only this network and its own; it cannot reach PostgreSQL or the audio volume.
+  n8n:
+    networks: [default, automation]
+
+networks:
+  automation:
+    internal: true
