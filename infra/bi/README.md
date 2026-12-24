@@ -2,7 +2,9 @@
 
 The seed matches the V1/V3 challenge and V5/V6 attempt and score columns on develop `2a116bb`. Existing sandbox volumes created by the old seed require `bash scripts/bi-sandbox.sh down` before upgrading. This deletes the disposable sandbox data.
 
-Local verification on 9 December 2026 used PostgreSQL 16.16 and Grafana 11.6.5 on Windows. Running the seed twice retained 300 attempts across 30 days and six statuses. Comparing column names, order, types, lengths, precision, nullability and defaults against Flyway found zero differences. All six dashboard queries returned data as bi_reader. On the migrated public schema three evaluated attempts appeared as PLATINUM. Docker Compose configuration and Bash syntax were checked; container startup and volume removal still require a Linux container engine. [Dashboard capture](dashboard-preview.png)
+Local verification on 9 December 2026 used PostgreSQL 16.16 and Grafana 11.6.5 on Windows. Running the seed twice retained 300 attempts across 30 days and six statuses. Comparing column names, order, types, lengths, precision, nullability and defaults against Flyway found zero differences. All six dashboard queries returned data as bi_reader. On the migrated public schema three evaluated attempts appeared as PLATINUM. Docker Compose configuration and Bash syntax were checked; the container run came later, as described below. [Dashboard capture](dashboard-preview.png)
+
+The full Docker sandbox was run on 22 December 2026 (Ecuador time) on Linux: `up`, the six views as bi_reader, the six panels with data, and `down` with its volume removed. See the [SK-608 evidence](../../docs/sprint-5/evidence/SK-608.md). BI is not deployed in QA or production.
 
 From the repository root in Bash, export GRAFANA_ADMIN_PASSWORD, BI_DB_PASSWORD, BI_READER_PASSWORD and BI_SALT. Use distinct generated values. Run `bash scripts/bi-sandbox.sh up`, sign in as admin at http://127.0.0.1:3001 and open SkillCheck. Run `bash scripts/bi-sandbox.sh down` to remove this sandbox and its database volume.
 
